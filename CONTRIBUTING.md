@@ -1,32 +1,18 @@
-# Contribuer
+# Travailler ensemble
 
-Une tâche correspond à une issue et une branche courte, par exemple
-`feat/data-import`, `feat/baseline` ou `docs/protocol`.
-Ouvrir une pull request vers `main` et demander la relecture d'un autre membre.
-Fusionner après validation des vérifications CI et des discussions.
+On crée une branche par tâche puis une PR vers `main`. Un autre membre relit avant la fusion. On garde le code simple avec des fonctions courtes et des commentaires seulement quand ils aident à comprendre.
 
 ```bash
 git switch main
 git pull --ff-only
-git switch -c feat/nom-de-la-tache
-# Après les modifications et les vérifications
-git add chemin/des/fichiers
-git commit -m "Describe the change"
-git push -u origin feat/nom-de-la-tache
-```
-
-Utiliser Python 3.14 et un environnement virtuel personnel. Après installation :
-
-```bash
-python -m compileall -q src tests
+git switch -c feat/ma-tache
+# Après les changements
 python -m unittest discover -s tests -v
+git add chemin/du/fichier
+git commit -m "Describe the change"
+git push -u origin feat/ma-tache
 ```
 
-Les changements de protocole sont documentés dans `docs/protocole.md`.
-Les résultats d'expériences indiquent la graine, les périodes et les versions.
-Calculer les historiques uniquement avec le passé. Respecter la disponibilité
-des labels. Ne jamais ajouter des secrets, données complètes ou modèles à Git.
+On utilise Python 3.14. On ajoute les dépendances dans `pyproject.toml` et leurs versions validées dans `requirements-freeze.txt`.
 
-Déclarer les dépendances directes dans `pyproject.toml`, puis verrouiller les
-versions dans `requirements-freeze.txt` depuis un environnement propre validé
-par le groupe. Les versions installées et la CI doivent rester cohérentes.
+On documente les changements de méthode dans `docs/protocole.md`. On garde les secrets hors du dépôt et les datasets complets dans DVC. Chaque résultat doit préciser les données, la période et le modèle utilisé.

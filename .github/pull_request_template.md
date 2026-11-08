@@ -1,12 +1,11 @@
-## Objectif
+## Ce qu’on change
 
-Décrire le problème et le résultat attendu.
+Expliquer le but en quelques phrases.
 
-## Vérifications
+## Ce qu’on a vérifié
 
-Indiquer les commandes exécutées et leurs résultats.
-Pour un changement ML, préciser données, périodes, modèle et métriques.
+Indiquer les commandes et les résultats. Pour le modèle, préciser les données et les métriques.
 
-## Issue associée
+## Tâche liée
 
 Closes #...

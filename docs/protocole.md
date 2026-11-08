@@ -1,23 +1,14 @@
-# Protocole initial à valider
+# Notre protocole
 
-Source principale : simulateur du Fraud Detection Handbook. ULB/Worldline reste
-une expérience séparée. Cible binaire : 0 légitime, 1 fraude.
+Ces choix sont un premier brouillon à valider ensemble.
 
-Choix proposés : entraînement sur CPU, régression logistique puis forêt
-aléatoire. Séparer les périodes chronologiquement. Ajuster les transformations
-sur l'entraînement uniquement. Exclure labels et indicateurs de scénario des
-entrées du modèle.
+1. On sépare entraînement, validation et test dans l’ordre du temps. La normalisation est ajustée uniquement sur l’entraînement.
+2. On calcule les historiques avec le passé. On prévoit assez de données avant la période évaluée pour construire ces historiques.
+3. On révèle les labels après un délai simulé de sept jours. C’est notre hypothèse initiale, pas une règle bancaire universelle.
+4. On compare les stratégies sur les mêmes transactions avec les mêmes labels disponibles et le même budget K.
+5. On choisit les seuils et les règles de remplacement sur la validation. On fixe la méthode avant le rejeu final. Pendant ce rejeu, seuls les labels devenus disponibles peuvent servir aux mises à jour.
+6. On teste un scénario sans changement puis un changement contrôlé. On mesure l’effet réel et on répète avec plusieurs graines.
 
-Le rejeu utilise le temps des transactions et révèle chaque label seulement à
-`label_available_at`. Un délai de sept jours est une hypothèse initiale.
-Les historiques utilisent uniquement les transactions précédentes. Prévoir une
-période d'historique avant l'évaluation.
+On doit encore choisir les dates, K, le volume, la fenêtre d’apprentissage et le détecteur de dérive. Ces valeurs vont dans `params.yaml`.
 
-Mesures : Recall@K, Precision@K, Average Precision, latence et effort de
-réentraînement. Fixer K et les dates dans `params.yaml` après exploration.
-Le top K correspond à une file quotidienne de vérification. Les critères de
-promotion seront choisis sur la validation avant l'évaluation finale.
-
-Décisions restantes : volume, périodes, K, fenêtre d'entraînement, méthode et
-seuils de dérive, critères de promotion, hébergement et budget. Aucun de ces
-choix ne doit être optimisé sur les résultats futurs de l'expérience finale.
+Une prédiction garde l’identifiant de transaction, la date, le score et la version du modèle. Les labels sont séparés avec leur date de disponibilité. Les journaux sont aussi séparés par expérience.

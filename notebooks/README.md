@@ -1,4 +1,3 @@
-# Exploration
+# Nos essais
 
-Conserver ici les notebooks exploratoires. Transférer les traitements retenus
-dans le paquet Python. Ne pas versionner les exports de datasets ou les secrets.
+On garde les notebooks ici. Le code retenu passe dans `src/fraud_detection`. On ne met pas les datasets complets dans Git.
