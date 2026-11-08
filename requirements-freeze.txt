@@ -1,0 +1,3 @@
+# Bootstrap uniquement. Aucune dépendance ML à ce stade.
+# Mettre à jour ce fichier lors de l'ajout des dépendances du projet.
+setuptools==80.9.0
