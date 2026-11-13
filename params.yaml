@@ -1,14 +1,18 @@
-# Hypothèses initiales à valider en groupe, aucune expérience exécutée.
-experiment:
-  seed: 42
-  dataset: handbook
-  strategy: fixed
-  label_delay_days: 7
-  top_k: null  # À fixer selon le volume avant toute évaluation.
-  train_end: null
-  validation_end: null
-  test_end: null
-features:
-  history_windows_days: [1, 7, 30]
-model:
-  algorithm: logistic_regression
+seed: 42
+top_k: 100
+label_delay_days: 7
+data_start: '2018-04-01'
+train_start: '2018-05-01'
+train_end: '2018-05-29'
+validation_start: '2018-06-05'
+validation_end: '2018-06-12'
+test_start: '2018-06-19'
+test_end: '2018-07-03'
+history_windows_days: [1, 7, 30]
+logistic_regression:
+  max_iter: 1000
+random_forest:
+  n_estimators: 100
+  max_depth: 12
+  min_samples_leaf: 10
+  n_jobs: 2

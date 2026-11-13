@@ -15,4 +15,4 @@ Les [données brutes](https://github.com/Fraud-Detection-Handbook/simulated-data
 
 Le dataset [ULB / Worldline](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) contient 284 807 transactions réelles anonymisées dont 492 fraudes sur deux jours. On l’utilise pour un test complémentaire de classification, pas pour étudier plusieurs mois de dérive.
 
-On doit encore tester le téléchargement et noter les licences et versions avant d’intégrer les fichiers.
+On utilise les données officielles à la révision `6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a`. Les empreintes des fichiers sont dans `results/baseline/run.json`. Notre code est écrit pour ce projet sans recopier les notebooks du Handbook.

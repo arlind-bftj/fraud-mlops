@@ -1,18 +1,14 @@
-# Nos objectifs SMART
+# Notre SMART à valider ensemble
 
-Premier jet à affiner en groupe. On doit compléter les dates du séminaire et du rendu final.
+| Date | Objectif | Mesure |
+| --- | --- | --- |
+| 16 novembre | Présenter une baseline reproductible | Comparer deux modèles sur la validation et mesurer le modèle choisi sur un test séparé |
+| 30 novembre | Déployer une API et la surveiller | Viser p95 sous 200 ms et moins de 1 % d’erreurs sur une charge à fixer avec le groupe |
+| 7 décembre | Contrôler le remplacement | Accepter le candidat si son Recall@100 est au moins égal au modèle actuel sur une même semaine labellisée séparée de l’entraînement |
+| 14 décembre | Comparer les trois stratégies sur 12 semaines | Mesurer Recall@100, Precision@100, AP, le nombre et la durée des réentraînements |
 
-## Avant le séminaire
+Notre baseline retrouve 32,2 % des fraudes avec 100 alertes par jour sur son test. Ce résultat ne justifie pas encore une cible de 80 %. On fixe les futurs objectifs avant les nouvelles expériences, sans chercher à améliorer les chiffres sur ce test déjà consulté.
 
-1. Une semaine avant, préparer au moins 90 jours simulés et documenter les variables, les périodes, le délai des labels et K. On fournit le nombre de fraudes par période et les contrôles qui évitent d’utiliser le futur.
-2. Avant la présentation, comparer une régression logistique et une forêt aléatoire avec Recall@K, Precision@K et Average Precision. Un autre membre doit pouvoir relancer la pipeline avec un écart de métriques inférieur à 0,001 dans le même environnement.
-3. Déployer une API et tester 100 requêtes valides après préchauffage. On vise au moins 99 réponses réussies et une latence p95 sous une seconde. On conserve les logs et on mesure séparément le démarrage à froid.
+On peut garder 50 % de réentraînements en moins comme ambition face à la stratégie hebdomadaire. Il reste à fixer la perte de rappel acceptable. Les 200 ms se mesurent après préchauffage, avec le démarrage à froid présenté séparément.
 
-## Avant le rendu final
-
-4. Une semaine avant, comparer les trois stratégies sur deux scénarios et trois graines, soit 18 exécutions. On utilise un scénario témoin et un changement contrôlé. On rapporte les métriques et le nombre et la durée des réentrainements.
-5. Démontrer trois cas de gestion des versions. Un candidat est accepté, un candidat est refusé et on restaure un ancien modèle. On conserve les résultats qui justifient chaque décision.
-
-Si on a le temps, on ajoute une expérience séparée sur ULB / Worldline.
-
-Les 90 jours et les seuils techniques sont des propositions. On ne promet pas de gain de détection avant les premiers essais. Il reste à fixer les responsables, les dates, les critères de remplacement et le budget cloud disponible.
+Pour le séminaire on montre ce qui fonctionne et on explique ce qu’il reste à construire. Les trois stratégies et le changement contrôlé ne sont pas encore implémentés.

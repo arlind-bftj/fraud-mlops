@@ -33,18 +33,8 @@ flowchart TB
     MON --> REPORT["Rapports et courbes"]
 ```
 
-## Les choix importants
+La baseline locale et les tests GitHub sont en place. Le lancement manuel de la CI peut aussi entraîner et publier un artefact. DVC, GCS, API et monitoring restent à construire.
 
-1. On prépare les données et on entraine sur CPU. DVC conserve les versions des données et des modèles dans GCS.
-2. Le script de rejeu calcule les historiques avec les paiements précédents. L’API reçoit ces variables sans le label et renvoie un score avec la version du modèle.
-3. On garde les prédictions puis on les compare aux labels quand ils deviennent disponibles. On calcule les K alertes à la fin de chaque journée simulée.
-4. On surveille les données, les résultats et les erreurs. Une alerte de dérive ne prouve pas que le modèle est moins bon.
-5. Plus tard, on entraine un candidat et on le compare au modèle actuel sur une validation séparée. On déploie seulement la version acceptée et on conserve la précédente.
-
-On utilise le même calcul de variables pour préparer les données et rejouer les transactions. Chaque stratégie garde son propre modèle et ses résultats.
-
-Pour commencer, on veut `prepare → train → evaluate`, une API et un rapport. Cloud Run ou Kubernetes reste à choisir en groupe. On n’a pas besoin de GPU ni de Label Studio pour cette première version.
-
-DVC peut réutiliser un résultat déjà calculé. Une CI réussie ne veut donc pas forcément dire qu’on a réentrainé le modèle. On déploie exactement le modèle évalué.
+On part sur le réentraînement par lots proposé dans les notes du groupe. Chaque semaine ou après une alerte, on entraînera un candidat avec les labels disponibles. On comparera ce candidat au modèle actif avant tout remplacement.
 
 [Guide du TP](https://github.com/swiss-ai-center/a-guide-to-mlops)
