@@ -99,6 +99,10 @@ On ne met aucun identifiant Google dans Git. On réutilise le bucket existant sa
 3. `src/fraud_detection/evaluate.py` mesure le modèle sauvegardé
 4. `results` contient les chiffres, les graphiques et les versions utilisées
 
-Les tests GitHub tournent à chaque push. Le lancement manuel exécute `dvc repro` et conserve les résultats, le modèle et le verrou DVC pendant sept jours. L’accès au bucket depuis GitHub reste à connecter. On fait relire les changements avant fusion.
+Les tests GitHub tournent à chaque push. Sur `main`, la CI fait `dvc pull`, `dvc repro` puis `dvc push`. On peut aussi la lancer depuis Actions, CI, Run workflow en choisissant `main`. DVC réutilise les résultats si rien n’a changé.
+
+Google fournit des identifiants temporaires à cette pipeline sans clé à copier dans GitHub. Elle peut lire et ajouter des fichiers uniquement dans le dossier `fraud-mlops`, sans les supprimer. Les autres branches et les PR exécutent seulement les tests.
+
+Le modèle et les résultats sont téléchargeables dans l’artefact GitHub pendant sept jours. Le bucket conserve aussi les paramètres, les métriques et `dvc.lock` dans `fraud-mlops/runs`, avec le numéro de l’exécution et du commit. Pour restaurer une exécution de CI on reprend ce commit et ces fichiers avant `dvc pull`. On fait relire les changements avant fusion.
 
 Pour la suite on garde [le SMART](docs/objectifs-smart.md), [le schéma prévu](docs/architecture.md) et [les sources](docs/sources.md).
