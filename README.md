@@ -79,7 +79,7 @@ Pour retrouver une expérience on revient à son commit puis on lance `dvc pull`
 
 ## Connecter le stockage du labo
 
-Le stockage est configuré dans `gs://mlops-baftiju-bucket/fraud-mlops`. Son accès reste à vérifier. Après installation de la CLI Google Cloud et depuis le terminal du projet :
+Le stockage fonctionne dans `gs://mlops-baftiju-bucket/fraud-mlops`. On a vérifié `dvc push` puis `dvc pull` depuis une copie neuve sans cache. Le modèle et les données récupérés sont identiques. Pour connecter un autre poste avec un compte autorisé sur le bucket :
 
 ```bash
 cp .env.example .env
@@ -90,7 +90,7 @@ dvc remote modify storage url "$DVC_REMOTE_URL"
 dvc push
 ```
 
-On ne met aucun identifiant Google dans Git. Le bucket existant sera réutilisé sans créer de machine cloud. Le stockage et les transferts consomment une partie du crédit du labo.
+On ne met aucun identifiant Google dans Git. On réutilise le bucket existant sans créer de machine cloud. Le stockage et les transferts consomment une partie du crédit du labo.
 
 ## Où regarder
 
