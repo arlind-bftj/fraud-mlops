@@ -59,7 +59,7 @@
     }
   },
   "training_seconds": {
-    "logistic_regression": 0.195,
-    "random_forest": 18.535
+    "logistic_regression": 0.236,
+    "random_forest": 20.638
   }
 }

@@ -35,7 +35,7 @@
   "false_alerts": 1000,
   "missed_frauds": 841,
   "legitimate_with_known_terminal": 28235,
-  "baseline_manifest_sha256": "1eb315788fb4b34d85888beaad4c36b0c3470698e90defa4d4d9eff24018ecd9",
-  "predictions_sha256": "75b290769967cda8e1fb7ea4235948822ef73be311de25ad608f2be7574a1889",
+  "baseline_manifest_sha256": "83548bfa2ee91f590e1099703cd04cc999ea33b2f0aa54835ce294d9b1e58315",
+  "predictions_sha256": "290b4b62260edd49dd668e55b784baab96d0fbe1026b36a36fc424da8b7b4fb8",
   "diagnose_sha256": "c19f6a58f4eedc6f4698839fa7616725730c00f4efffe83496cfe6ac216c8c5a"
 }

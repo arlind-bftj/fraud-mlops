@@ -6,7 +6,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from fraud_detection.baseline import build_models
+from fraud_detection.train import build_models
 from fraud_detection.metrics import evaluate
 
 

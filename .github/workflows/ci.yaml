@@ -44,12 +44,14 @@ jobs:
           python -m pip install --no-build-isolation --no-deps -e .
       - name: Prepare data and train baseline
         run: |
-          python -m fraud_detection.prepare
-          python -m fraud_detection.baseline
+          dvc repro
       - uses: actions/upload-artifact@v4
         with:
           name: baseline
           path: |
-            results/baseline/
+            results/
+            dvc.lock
+            params.yaml
+            requirements-freeze.txt
             models/baseline.joblib
           retention-days: 7

@@ -231,3 +231,5 @@ gha-creds-*.json
 /models/
 /logs/
 /reports/
+
+/dvc_plots/

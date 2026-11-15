@@ -2,7 +2,7 @@
 
 On cherche à savoir si réentrainer après un changement permet de garder une bonne détection avec moins d’entraînements. On comparera un modèle fixe, un réentraînement hebdomadaire et un réentraînement déclenché par dérive.
 
-Notre première baseline fonctionne en local. Elle compare une régression logistique et une forêt aléatoire. Le réentraînement automatique et le cloud viendront ensuite.
+Notre baseline compare une régression logistique et une forêt aléatoire. DVC relie les étapes et conserve les versions des données et du modèle. On reste sur des expériences lancées manuellement.
 
 ## Relancer
 
@@ -13,8 +13,7 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-freeze.txt
 python -m pip install --no-build-isolation --no-deps -e .
-python -m fraud_detection.prepare
-python -m fraud_detection.baseline
+dvc repro
 python -m unittest discover -s tests -v
 ```
 
@@ -35,7 +34,7 @@ On fixe 100 transactions à examiner par jour avant le test. On garde le montant
 
 On laisse sept jours entre entraînement, validation et test pour attendre les labels. Les paiements de ces intervalles servent seulement aux historiques. La normalisation apprend sur l’entraînement. Les historiques excluent le paiement actuel et ceux à la même heure exacte.
 
-On choisit le meilleur Recall@100 sur la validation, puis AP en cas d’égalité. On garde ce modèle sans le réentrainer pour le test. Les dates de fin dans `params.yaml` sont exclues. Si on change un paramètre, on relance les deux commandes.
+On choisit le meilleur Recall@100 sur la validation, puis AP en cas d’égalité. On garde ce modèle sans le réentrainer pour le test. Les dates de fin dans `params.yaml` sont exclues. Si on change un paramètre, on relance `dvc repro`.
 
 ## Premiers résultats
 
@@ -70,17 +69,36 @@ La prochaine piste est le nombre de paiements et la proportion de fraudes confir
 
 Le test actuel devient une période de diagnostic. On garde une période future encore inutilisée pour évaluer les améliorations. Ensuite on fixe les mêmes variables et le même algorithme pour les trois stratégies. Cela permet de mesurer l’effet du réentraînement sans le confondre avec l’ajout de variables. On garde notre première baseline comme référence, sans chercher à la rendre faible.
 
+## Modifier et conserver une expérience
+
+On change le code ou `params.yaml`, puis on lance `dvc repro`. DVC refait les étapes concernées. Sans changement il réutilise les fichiers déjà calculés. `dvc repro --force` force une nouvelle exécution.
+
+On compare avec `dvc params diff` et `dvc metrics diff`. Chaque expérience retenue a son commit Git avec `dvc.lock`, les paramètres et les petits résultats. Les données, le modèle et les prédictions restent dans le cache DVC puis dans le bucket après `dvc push`. Le test actuel sert au diagnostic, pas au choix des réglages.
+
+Pour retrouver une expérience on revient à son commit puis on lance `dvc pull`. Cela fonctionne pour les versions enregistrées avec DVC et envoyées au bucket. Le cache local seul ne suffit pas pour partager avec le groupe.
+
+## Connecter le stockage du labo
+
+Le stockage est configuré dans `gs://mlops-baftiju-bucket/fraud-mlops`. Son accès reste à vérifier. Après installation de la CLI Google Cloud et depuis le terminal du projet :
+
+```bash
+cp .env.example .env
+source .env
+gcloud auth application-default login
+gcloud auth application-default set-quota-project "$GCP_PROJECT_ID"
+dvc remote modify storage url "$DVC_REMOTE_URL"
+dvc push
+```
+
+On ne met aucun identifiant Google dans Git. Le bucket existant sera réutilisé sans créer de machine cloud. Le stockage et les transferts consomment une partie du crédit du labo.
+
 ## Où regarder
 
-1. `src/fraud_detection/prepare.py` télécharge les données et prépare les variables et les périodes
-2. `src/fraud_detection/baseline.py` entraîne, choisit, teste et sauvegarde le modèle
-3. `src/fraud_detection/metrics.py` calcule les mesures
-4. `results/baseline` contient les résultats, le graphique et les versions utilisées
+1. `dvc.yaml` relie téléchargement, préparation, entraînement, évaluation et diagnostic
+2. `src/fraud_detection/train.py` contient les deux modèles et le choix sur validation
+3. `src/fraud_detection/evaluate.py` mesure le modèle sauvegardé
+4. `results` contient les chiffres, les graphiques et les versions utilisées
 
-Le modèle est dans `models/baseline.joblib` et les prédictions dans `reports/predictions.csv.gz`. Ces fichiers et les données restent hors de Git et se recréent avec les commandes. DVC et GCS restent à ajouter.
+Les tests GitHub tournent à chaque push. Le lancement manuel exécute `dvc repro` et conserve les résultats, le modèle et le verrou DVC pendant sept jours. L’accès au bucket depuis GitHub reste à connecter. On fait relire les changements avant fusion.
 
-Les tests GitHub tournent à chaque push. Le lancement manuel de la CI exécute aussi la baseline et conserve le modèle et les résultats pendant sept jours. Le workflow est maintenant dans `main`. Aucun service Google Cloud n’est créé.
-
-On travaille sur une branche par tâche et on fait relire la PR avant fusion. Les dépendances sont dans `pyproject.toml` et les versions exactes dans `requirements-freeze.txt`.
-
-Pour la suite on garde seulement [le SMART](docs/objectifs-smart.md), [le schéma prévu](docs/architecture.md) et [les sources](docs/sources.md).
+Pour la suite on garde [le SMART](docs/objectifs-smart.md), [le schéma prévu](docs/architecture.md) et [les sources](docs/sources.md).

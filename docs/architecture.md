@@ -33,7 +33,7 @@ flowchart TB
     MON --> REPORT["Rapports et courbes"]
 ```
 
-La baseline locale et les tests GitHub sont en place. Le lancement manuel de la CI peut aussi entraîner et publier un artefact. DVC, GCS, API et monitoring restent à construire.
+La pipeline DVC locale et les tests GitHub sont en place. Le lancement manuel de la CI entraîne et conserve les artefacts. Le stockage GCS est configuré mais attend une authentification et un premier envoi vérifié. API et monitoring restent à construire.
 
 On part sur le réentraînement par lots proposé dans les notes du groupe. Chaque semaine ou après une alerte, on entraînera un candidat avec les labels disponibles. On comparera ce candidat au modèle actif avant tout remplacement.
 

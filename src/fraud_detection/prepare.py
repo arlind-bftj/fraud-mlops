@@ -90,7 +90,7 @@ def main():
         part = pd.concat([part, features.loc[part.index].drop(columns="TX_AMOUNT")], axis=1)
         part.to_pickle(folder / f"{name}.pkl")
         print(f"{name} : {len(part)} transactions et {part.TX_FRAUD.sum()} fraudes")
-    manifest["params"] = params
+    manifest["params"] = {key: value for key, value in params.items() if key not in ["seed", "top_k", "logistic_regression", "random_forest"]}
     manifest["features"] = list(features.columns)
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

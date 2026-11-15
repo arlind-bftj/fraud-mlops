@@ -1,0 +1,83 @@
+stages:
+  download:
+    cmd: python -m fraud_detection.download
+    deps:
+    - src/fraud_detection/download.py
+    - src/fraud_detection/prepare.py
+    - requirements-freeze.txt
+    params:
+    - data_start
+    - test_end
+    outs:
+    - data/raw:
+        persist: true
+    - data/source.json
+  prepare:
+    cmd: python -m fraud_detection.prepare
+    deps:
+    - data/raw
+    - data/source.json
+    - src/fraud_detection/prepare.py
+    - requirements-freeze.txt
+    params:
+    - data_start
+    - train_start
+    - train_end
+    - validation_start
+    - validation_end
+    - test_start
+    - test_end
+    - history_windows_days
+    - label_delay_days
+    outs:
+    - data/prepared
+  train:
+    cmd: python -m fraud_detection.train
+    deps:
+    - data/prepared
+    - src/fraud_detection/train.py
+    - src/fraud_detection/metrics.py
+    - requirements-freeze.txt
+    params:
+    - seed
+    - top_k
+    - logistic_regression
+    - random_forest
+    outs:
+    - models/baseline.joblib
+  evaluate:
+    cmd: python -m fraud_detection.evaluate
+    deps:
+    - data/prepared
+    - models/baseline.joblib
+    - src/fraud_detection/evaluate.py
+    - src/fraud_detection/metrics.py
+    - requirements-freeze.txt
+    outs:
+    - reports/predictions.csv.gz
+    - results/baseline/daily.csv:
+        cache: false
+    - results/baseline/run.json:
+        cache: false
+    metrics:
+    - results/baseline/metrics.json:
+        cache: false
+    plots:
+    - results/baseline/recall.png:
+        cache: false
+  diagnose:
+    cmd: python -m fraud_detection.diagnose
+    deps:
+    - data/raw
+    - reports/predictions.csv.gz
+    - results/baseline/metrics.json
+    - results/baseline/run.json
+    - src/fraud_detection/diagnose.py
+    - src/fraud_detection/metrics.py
+    - requirements-freeze.txt
+    outs:
+    - results/diagnosis/summary.json:
+        cache: false
+    plots:
+    - results/diagnosis/errors.png:
+        cache: false

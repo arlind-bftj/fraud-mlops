@@ -1,0 +1,5 @@
+[core]
+    analytics = false
+    remote = storage
+['remote "storage"']
+    url = gs://mlops-baftiju-bucket/fraud-mlops
