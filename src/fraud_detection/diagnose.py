@@ -58,12 +58,16 @@ def main():
         if summary[key] != expected[key]:
             raise ValueError("Les résultats ne correspondent pas à la baseline")
     data = label_errors(data, raw, params["top_k"], params["label_delay_days"])
+    if "reference_score" in data:
+        reference = data.assign(score=data["reference_score"])
+        data["reference_alert"] = label_errors(reference, raw, params["top_k"], params["label_delay_days"])["alert"]
     frauds = data.loc[data["TX_FRAUD"] == 1]
     rows = []
     for scenario, group in frauds.groupby("TX_FRAUD_SCENARIO"):
         detected = int(group["alert"].sum())
         missed = group.loc[~group["alert"]]
-        rows.append({"scenario": int(scenario), "name": SCENARIOS[scenario], "frauds": len(group), "detected": detected, "missed": len(missed), "recall": detected / len(group), "missed_with_known_terminal": int(missed["terminal_known"].sum())})
+        reference_detected = int(group["reference_alert"].sum()) if "reference_alert" in group else None
+        rows.append({"scenario": int(scenario), "name": SCENARIOS[scenario], "frauds": len(group), "detected": detected, "reference_detected": reference_detected, "missed": len(missed), "recall": detected / len(group), "missed_with_known_terminal": int(missed["terminal_known"].sum())})
     table = pd.DataFrame(rows)
     false_alerts = data.loc[data["alert"] & (data["TX_FRAUD"] == 0)]
     result = {"period_start": params["test_start"], "period_end_excluded": params["test_end"], "top_k": params["top_k"], "label_delay_days": params["label_delay_days"], "scenarios": rows, "false_alerts": len(false_alerts), "missed_frauds": int(table["missed"].sum()), "legitimate_with_known_terminal": int(data.loc[data["TX_FRAUD"] == 0, "terminal_known"].sum()), "baseline_manifest_sha256": hashlib.sha256((baseline / "run.json").read_bytes()).hexdigest(), "predictions_sha256": hashlib.sha256(predictions_path.read_bytes()).hexdigest(), "diagnose_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}

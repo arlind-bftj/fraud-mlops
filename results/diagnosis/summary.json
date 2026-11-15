@@ -1,41 +1,44 @@
 {
-  "period_start": "2018-06-19",
-  "period_end_excluded": "2018-07-03",
+  "period_start": "2018-07-03",
+  "period_end_excluded": "2018-07-17",
   "top_k": 100,
   "label_delay_days": 7,
   "scenarios": [
     {
       "scenario": 1,
       "name": "Montant élevé",
-      "frauds": 102,
-      "detected": 102,
-      "missed": 0,
-      "recall": 1.0,
+      "frauds": 79,
+      "detected": 77,
+      "reference_detected": 79,
+      "missed": 2,
+      "recall": 0.9746835443037974,
       "missed_with_known_terminal": 0
     },
     {
       "scenario": 2,
       "name": "Terminal compromis",
-      "frauds": 781,
-      "detected": 3,
-      "missed": 778,
-      "recall": 0.0038412291933418692,
-      "missed_with_known_terminal": 637
+      "frauds": 737,
+      "detected": 499,
+      "reference_detected": 6,
+      "missed": 238,
+      "recall": 0.6770691994572592,
+      "missed_with_known_terminal": 77
     },
     {
       "scenario": 3,
       "name": "Client compromis",
-      "frauds": 358,
-      "detected": 295,
-      "missed": 63,
-      "recall": 0.8240223463687151,
+      "frauds": 404,
+      "detected": 336,
+      "reference_detected": 340,
+      "missed": 68,
+      "recall": 0.8316831683168316,
       "missed_with_known_terminal": 20
     }
   ],
-  "false_alerts": 1000,
-  "missed_frauds": 841,
-  "legitimate_with_known_terminal": 28235,
-  "baseline_manifest_sha256": "83548bfa2ee91f590e1099703cd04cc999ea33b2f0aa54835ce294d9b1e58315",
-  "predictions_sha256": "290b4b62260edd49dd668e55b784baab96d0fbe1026b36a36fc424da8b7b4fb8",
-  "diagnose_sha256": "c19f6a58f4eedc6f4698839fa7616725730c00f4efffe83496cfe6ac216c8c5a"
+  "false_alerts": 488,
+  "missed_frauds": 308,
+  "legitimate_with_known_terminal": 33403,
+  "baseline_manifest_sha256": "13109194befe726b0debcfbfa6f056836e106c3b8ddad777563541f11d907e16",
+  "predictions_sha256": "d11b2add1f6caeadd970c265fea51b1f0f8eb59bd3fbbb2bb383ba63300afeb0",
+  "diagnose_sha256": "2bdd0ad525bff744b1940d464ceba5d7d780bc7e6baf66c21e80438d34e5b735"
 }

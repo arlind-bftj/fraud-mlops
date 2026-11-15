@@ -28,6 +28,8 @@ stages:
     - test_start
     - test_end
     - history_windows_days
+    - terminal_windows_days
+    - amount_ratios
     - label_delay_days
     outs:
     - data/prepared
@@ -40,16 +42,21 @@ stages:
     - requirements-freeze.txt
     params:
     - seed
+    - validation_seeds
     - top_k
     - logistic_regression
     - random_forest
     outs:
     - models/baseline.joblib
+    - models/reference.joblib
+    - results/experiments/validation.csv:
+        cache: false
   evaluate:
     cmd: python -m fraud_detection.evaluate
     deps:
     - data/prepared
     - models/baseline.joblib
+    - models/reference.joblib
     - src/fraud_detection/evaluate.py
     - src/fraud_detection/metrics.py
     - requirements-freeze.txt
@@ -64,6 +71,8 @@ stages:
         cache: false
     plots:
     - results/baseline/recall.png:
+        cache: false
+    - results/baseline/comparison.png:
         cache: false
   diagnose:
     cmd: python -m fraud_detection.diagnose

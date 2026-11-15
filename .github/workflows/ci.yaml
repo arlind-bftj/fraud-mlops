@@ -68,7 +68,7 @@ jobs:
           run_id = os.environ["GITHUB_RUN_ID"]
           attempt = os.environ["GITHUB_RUN_ATTEMPT"]
           prefix = f"fraud-mlops/runs/{run_id}/{attempt}"
-          paths = ["dvc.lock", "params.yaml", "requirements-freeze.txt", "results/baseline/metrics.json", "results/baseline/run.json"]
+          paths = ["dvc.lock", "params.yaml", "requirements-freeze.txt", "results/baseline/metrics.json", "results/baseline/run.json", "results/experiments/validation.csv"]
           for path in paths:
               bucket.blob(f"{prefix}/{path}").upload_from_filename(path, if_generation_match=0)
           record = {"commit": os.environ["GITHUB_SHA"], "url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}", "run_id": run_id, "attempt": attempt}
@@ -83,4 +83,5 @@ jobs:
             params.yaml
             requirements-freeze.txt
             models/baseline.joblib
+            models/reference.joblib
           retention-days: 7

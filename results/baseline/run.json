@@ -94,7 +94,21 @@
     "2018-06-29.pkl": "c4141abd5dc12e25b2c631ba04170c49adcc6ab9c3170d98b4637d7be602baac",
     "2018-06-30.pkl": "e964e7f5879ede5ddc5dcadbba06ffde8ccfc7ab320b696af9b3674d1d3f082f",
     "2018-07-01.pkl": "568604a89fb2392013e02163710d8f333b5a8a41f2f9b8ef1839715aeab45239",
-    "2018-07-02.pkl": "776bfa2e273442df983047e9be7066e539588d80304c771e2bc01b9bff18481a"
+    "2018-07-02.pkl": "776bfa2e273442df983047e9be7066e539588d80304c771e2bc01b9bff18481a",
+    "2018-07-03.pkl": "0ca6db224d90f8f011260c1687fbd8ae79cebef07aae3fded66349892073e4b2",
+    "2018-07-04.pkl": "3bc2c083b2ec1aeba8ea477709c76b96e334113e4510c7c3e8f55cae94e82fa4",
+    "2018-07-05.pkl": "2219ad41803494bb0cd6cdb8f8d2ac9fdbdf06fbcc63863ac22aed5c9899923f",
+    "2018-07-06.pkl": "b260ef1999f8c82b964d71374af1ed9241c62376e21444910a7b27089bbcd99a",
+    "2018-07-07.pkl": "f10276a4aac4018e6c4e42cca0545fdd4aee16e3a418ad1872a19829705729e1",
+    "2018-07-08.pkl": "f78573f481832095d8928e5e94e0739ea75a7d66b2e214fd3ea15b5fa24bb6ce",
+    "2018-07-09.pkl": "ca54a6c703cd5a9ab2815b5491d93f7335ae6cec0c9f888619533e873144c713",
+    "2018-07-10.pkl": "fbe0c4c4e8243dc08065ccef3cf87dd9a26da54f9b0a369c415ef263dc8a045b",
+    "2018-07-11.pkl": "8b18a7461ed0016e5e642b3adda8a66a96a507a01866c1ba4d6abcdd90fbc600",
+    "2018-07-12.pkl": "9f0ba4f9afa7ec4f91814533f5901fbc349a6699300a3879591e8735455dc0a3",
+    "2018-07-13.pkl": "31106772188ea3e57830e31350e7fac792f18fd37b544a1730966f53cf2732e0",
+    "2018-07-14.pkl": "c56b05a6bcd3df0dc1715dbab196372e38e71dfb0902db3737ec9106f3bceb10",
+    "2018-07-15.pkl": "0cb9bdba43e50382427f4ac6cd285a748906a0247bc9d0352918d35218261095",
+    "2018-07-16.pkl": "6eead27c4faef8918e95520ecac3b4c2e6a450634271431fe15f69984d1652a7"
   },
   "params": {
     "seed": 42,
@@ -105,12 +119,22 @@
     "train_end": "2018-05-29",
     "validation_start": "2018-06-05",
     "validation_end": "2018-06-12",
-    "test_start": "2018-06-19",
-    "test_end": "2018-07-03",
+    "test_start": "2018-07-03",
+    "test_end": "2018-07-17",
     "history_windows_days": [
       1,
       7,
       30
+    ],
+    "terminal_windows_days": [
+      1,
+      7
+    ],
+    "amount_ratios": true,
+    "validation_seeds": [
+      42,
+      43,
+      44
     ],
     "logistic_regression": {
       "max_iter": 1000
@@ -131,7 +155,14 @@
     "customer_count_7d",
     "customer_mean_7d",
     "customer_count_30d",
-    "customer_mean_30d"
+    "customer_mean_30d",
+    "terminal_count_1d",
+    "terminal_risk_1d",
+    "terminal_count_7d",
+    "terminal_risk_7d",
+    "amount_ratio_1d",
+    "amount_ratio_7d",
+    "amount_ratio_30d"
   ],
   "python": "3.14.8",
   "packages": {
@@ -142,19 +173,19 @@
     "joblib": "1.6.0",
     "PyYAML": "6.0.3"
   },
-  "git_head_at_run": "67f02ed7f497e1c582e9d5dcfb038e49bb3e0d26",
+  "git_head_at_run": "f0524f7d601a88a420829cdf855e7c75c526f00a",
   "working_tree_dirty_at_run": true,
   "code_sha256": {
-    "params.yaml": "a099140558285705612f6dd4d0c129b96b02b49367103c6450c02dcf3a4fd3e7",
+    "params.yaml": "0ed1c03dd414b5c676058bbfe4d7e0924f5c6fa22b96386784d3aa8e9fddbd29",
     "requirements-freeze.txt": "eb3c6149ec7a1e8ab1e058e3c55619530b4342a42218af55f8e49f6890f25e05",
     "src/fraud_detection/__init__.py": "3d62d733a080d3c376ff954f8ce97bb858b495c22e54f159435c68b4c216db27",
     "src/fraud_detection/baseline.py": "208c882a5037de9e701fcd13c8e8da3dbca46b9464ac756b04638c86436708b0",
     "src/fraud_detection/contracts.py": "193943d8e39e74e2276db47daf28a370c6b8125b053b012b7ad5be7f4fa8b85e",
-    "src/fraud_detection/diagnose.py": "c19f6a58f4eedc6f4698839fa7616725730c00f4efffe83496cfe6ac216c8c5a",
+    "src/fraud_detection/diagnose.py": "2bdd0ad525bff744b1940d464ceba5d7d780bc7e6baf66c21e80438d34e5b735",
     "src/fraud_detection/download.py": "cadc67bf6de0eeef5ac75ca8dc8c0b8d4a3911b15c04ac2b2ca3029ff75266e4",
-    "src/fraud_detection/evaluate.py": "239c6ff414a77884bb0bf4b24f790efee640bd0315cb21243ee6acbdb1b5a5bb",
+    "src/fraud_detection/evaluate.py": "041ce663ed0034de7ccefc71f9511e9fa21befc4be433cc2e2820e4f95fa6831",
     "src/fraud_detection/metrics.py": "66edb9fdca2e2737ba6c725baa3e93e6d96b7639a4bd080e393456340d207c8b",
-    "src/fraud_detection/prepare.py": "3063e11cd99daf38aaf8326a2df3fd1f627387c7676c1a78dcf12ed61035bf99",
-    "src/fraud_detection/train.py": "30ee13f8b48404c5a3fcf50faf062d1339c4982f8d7238a7752ea195acaf080c"
+    "src/fraud_detection/prepare.py": "ed43e4251d6fa825ea1c47d3b218904686a1b017ac4721508a20bab7b255289b",
+    "src/fraud_detection/train.py": "1adcdd202386111662cfaa92dcfe68fe707bb14bdc36011e9c0ca09611bfb91f"
   }
 }

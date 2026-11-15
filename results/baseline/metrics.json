@@ -1,5 +1,5 @@
 {
-  "selected_model": "random_forest",
+  "selected_model": "random_forest_terminal_ratios",
   "top_k": 100,
   "counts": {
     "train": {
@@ -13,53 +13,122 @@
       "fraud_rate": 0.008308224694967333
     },
     "test": {
-      "transactions": 134354,
-      "frauds": 1241,
-      "fraud_rate": 0.009236792354526104
+      "transactions": 133875,
+      "frauds": 1220,
+      "fraud_rate": 0.00911297852474323
     }
   },
   "validation": {
-    "logistic_regression": {
+    "logistic_regression_customer": {
       "recall_at_k": 0.2639138240574506,
       "precision_at_k": 0.21,
       "average_precision": 0.2152093827750422,
-      "transactions": 67042,
-      "frauds": 557,
-      "alerts": 700,
-      "detected_frauds": 147
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 147.0
     },
-    "random_forest": {
-      "recall_at_k": 0.2998204667863555,
-      "precision_at_k": 0.23857142857142857,
-      "average_precision": 0.3003026969974904,
-      "transactions": 67042,
-      "frauds": 557,
-      "alerts": 700,
-      "detected_frauds": 167
+    "logistic_regression_ratios": {
+      "recall_at_k": 0.3052064631956912,
+      "precision_at_k": 0.24285714285714285,
+      "average_precision": 0.27037877052542086,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 170.0
+    },
+    "logistic_regression_terminal": {
+      "recall_at_k": 0.6535008976660682,
+      "precision_at_k": 0.52,
+      "average_precision": 0.5477413738078968,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 364.0
+    },
+    "logistic_regression_terminal_ratios": {
+      "recall_at_k": 0.6840215439856373,
+      "precision_at_k": 0.5442857142857143,
+      "average_precision": 0.5668489990498137,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 381.0
+    },
+    "random_forest_customer": {
+      "recall_at_k": 0.3016157989228007,
+      "precision_at_k": 0.24,
+      "average_precision": 0.3004947200655248,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 168.0
+    },
+    "random_forest_ratios": {
+      "recall_at_k": 0.3052064631956912,
+      "precision_at_k": 0.24285714285714285,
+      "average_precision": 0.3104743826947861,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 170.0
+    },
+    "random_forest_terminal": {
+      "recall_at_k": 0.7169359664871334,
+      "precision_at_k": 0.5704761904761905,
+      "average_precision": 0.548789939254566,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 399.3333333333333
+    },
+    "random_forest_terminal_ratios": {
+      "recall_at_k": 0.7570317175344106,
+      "precision_at_k": 0.6023809523809524,
+      "average_precision": 0.6239408873193942,
+      "transactions": 67042.0,
+      "frauds": 557.0,
+      "alerts": 700.0,
+      "detected_frauds": 421.6666666666667
     }
   },
   "test": {
-    "random_forest": {
-      "recall_at_k": 0.32232070910556004,
-      "precision_at_k": 0.2857142857142857,
-      "average_precision": 0.3283813682132679,
-      "transactions": 134354,
-      "frauds": 1241,
+    "reference": {
+      "recall_at_k": 0.3483606557377049,
+      "precision_at_k": 0.30357142857142855,
+      "average_precision": 0.3524137051506507,
+      "transactions": 133875,
+      "frauds": 1220,
       "alerts": 1400,
-      "detected_frauds": 400
+      "detected_frauds": 425
+    },
+    "random_forest_terminal_ratios": {
+      "recall_at_k": 0.7475409836065574,
+      "precision_at_k": 0.6514285714285715,
+      "average_precision": 0.6672899537063685,
+      "transactions": 133875,
+      "frauds": 1220,
+      "alerts": 1400,
+      "detected_frauds": 912
     },
     "random": {
-      "recall_at_k": 0.012087026591458501,
-      "precision_at_k": 0.010714285714285714,
-      "average_precision": 0.009816564682957203,
-      "transactions": 134354,
-      "frauds": 1241,
+      "recall_at_k": 0.009836065573770493,
+      "precision_at_k": 0.008571428571428572,
+      "average_precision": 0.008982895110237765,
+      "transactions": 133875,
+      "frauds": 1220,
       "alerts": 1400,
-      "detected_frauds": 15
+      "detected_frauds": 12
     }
   },
   "training_seconds": {
-    "logistic_regression": 0.236,
-    "random_forest": 20.638
+    "logistic_regression_customer": 0.743,
+    "logistic_regression_ratios": 1.461,
+    "logistic_regression_terminal": 0.893,
+    "logistic_regression_terminal_ratios": 1.351,
+    "random_forest_customer": 60.371,
+    "random_forest_ratios": 76.265,
+    "random_forest_terminal": 48.779,
+    "random_forest_terminal_ratios": 82.795
   }
 }

@@ -6,9 +6,12 @@ train_start: '2018-05-01'
 train_end: '2018-05-29'
 validation_start: '2018-06-05'
 validation_end: '2018-06-12'
-test_start: '2018-06-19'
-test_end: '2018-07-03'
+test_start: '2018-07-03'
+test_end: '2018-07-17'
 history_windows_days: [1, 7, 30]
+terminal_windows_days: [1, 7]
+amount_ratios: true
+validation_seeds: [42, 43, 44]
 logistic_regression:
   max_iter: 1000
 random_forest:

@@ -31,7 +31,8 @@ def load_data(params):
     data = pd.concat(frames, ignore_index=True)
     data["TX_DATETIME"] = pd.to_datetime(data["TX_DATETIME"], utc=True)
     data["CUSTOMER_ID"] = data["CUSTOMER_ID"].astype(int)
-    columns = ["TRANSACTION_ID", "TX_DATETIME", "CUSTOMER_ID", "TX_AMOUNT", "TX_FRAUD"]
+    data["TERMINAL_ID"] = data["TERMINAL_ID"].astype(int)
+    columns = ["TRANSACTION_ID", "TX_DATETIME", "CUSTOMER_ID", "TERMINAL_ID", "TX_AMOUNT", "TX_FRAUD"]
     data = data[columns].sort_values(["TX_DATETIME", "TRANSACTION_ID"]).reset_index(drop=True)
     if data.isna().any().any() or data["TRANSACTION_ID"].duplicated().any():
         raise ValueError("Données manquantes ou transactions dupliquées")
@@ -43,7 +44,29 @@ def load_data(params):
     return data, manifest
 
 
-def make_features(data, windows):
+def terminal_features(data, windows, delay_days):
+    if delay_days <= 0:
+        raise ValueError("Le délai des confirmations doit être positif")
+    features = pd.DataFrame(index=data.index)
+    delay = pd.Timedelta(days=delay_days).to_timedelta64()
+    for _, group in data.groupby("TERMINAL_ID"):
+        group = group.sort_values(["TX_DATETIME", "TRANSACTION_ID"])
+        times = group["TX_DATETIME"].dt.tz_localize(None).to_numpy()
+        confirmed_until = times - delay
+        end = np.searchsorted(times, confirmed_until, side="right")
+        fraud_sum = np.concatenate(([0], group["TX_FRAUD"].cumsum().to_numpy()))
+        for days in windows:
+            # On prend seulement les paiements dont le label est déjà disponible
+            start = np.searchsorted(times, confirmed_until - pd.Timedelta(days=days).to_timedelta64(), side="right")
+            count = end - start
+            frauds = fraud_sum[end] - fraud_sum[start]
+            risk = np.divide(frauds, count, out=np.zeros(len(group)), where=count > 0)
+            features.loc[group.index, f"terminal_count_{days}d"] = count
+            features.loc[group.index, f"terminal_risk_{days}d"] = risk
+    return features
+
+
+def make_features(data, windows, terminal_windows=None, delay_days=7, amount_ratios=False):
     ordered = data.sort_values(["CUSTOMER_ID", "TX_DATETIME", "TRANSACTION_ID"]).copy()
     features = ordered[["TX_AMOUNT"]].copy()
     features["night"] = (ordered["TX_DATETIME"].dt.hour < 6).astype(int)
@@ -53,7 +76,14 @@ def make_features(data, windows):
         history = ordered.groupby("CUSTOMER_ID").rolling(f"{days}D", on="TX_DATETIME", closed="left")["TX_AMOUNT"].agg(["count", "mean"])
         features[f"customer_count_{days}d"] = history["count"].fillna(0).to_numpy()
         features[f"customer_mean_{days}d"] = history["mean"].fillna(0).to_numpy()
-    return features.reindex(data.index)
+        if amount_ratios:
+            # Un historique vide donne un ratio nul
+            mean = features[f"customer_mean_{days}d"].replace(0, np.nan)
+            features[f"amount_ratio_{days}d"] = (ordered["TX_AMOUNT"] / mean).fillna(0)
+    features = features.reindex(data.index)
+    if terminal_windows:
+        features = pd.concat([features, terminal_features(data, terminal_windows, delay_days)], axis=1)
+    return features
 
 
 def split_data(data, params):
@@ -69,6 +99,10 @@ def split_data(data, params):
         raise ValueError("Le délai des labels doit être respecté entre les périodes")
     if dates["train_start"] - dates["data_start"] < pd.Timedelta(days=max(params["history_windows_days"])):
         raise ValueError("Historique insuffisant avant l entraînement")
+    if params.get("terminal_windows_days"):
+        history_days = max(params["terminal_windows_days"]) + params["label_delay_days"]
+        if dates["train_start"] - dates["data_start"] < pd.Timedelta(days=history_days):
+            raise ValueError("Historique insuffisant pour les confirmations par terminal")
     splits = {}
     for name in ["train", "validation", "test"]:
         mask = (data["TX_DATETIME"] >= dates[f"{name}_start"]) & (data["TX_DATETIME"] < dates[f"{name}_end"])
@@ -82,7 +116,7 @@ def split_data(data, params):
 def main():
     params = yaml.safe_load(Path("params.yaml").read_text())
     data, manifest = load_data(params)
-    features = make_features(data, params["history_windows_days"])
+    features = make_features(data, params["history_windows_days"], params.get("terminal_windows_days"), params["label_delay_days"], params.get("amount_ratios", False))
     splits = split_data(data, params)
     folder = Path("data/prepared")
     folder.mkdir(parents=True, exist_ok=True)
@@ -90,7 +124,7 @@ def main():
         part = pd.concat([part, features.loc[part.index].drop(columns="TX_AMOUNT")], axis=1)
         part.to_pickle(folder / f"{name}.pkl")
         print(f"{name} : {len(part)} transactions et {part.TX_FRAUD.sum()} fraudes")
-    manifest["params"] = {key: value for key, value in params.items() if key not in ["seed", "top_k", "logistic_regression", "random_forest"]}
+    manifest["params"] = {key: value for key, value in params.items() if key not in ["seed", "top_k", "validation_seeds", "logistic_regression", "random_forest"]}
     manifest["features"] = list(features.columns)
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

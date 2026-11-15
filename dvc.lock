@@ -13,52 +13,56 @@ stages:
       size: 302
     - path: src/fraud_detection/prepare.py
       hash: md5
-      md5: 476484056010f606fb624d2d31282b25
-      size: 4897
+      md5: ed683cd1f64e343eb9f5506cecca35e5
+      size: 7053
     params:
       params.yaml:
         data_start: '2018-04-01'
-        test_end: '2018-07-03'
+        test_end: '2018-07-17'
     outs:
     - path: data/raw
       hash: md5
-      md5: 788200818ff8bf175e1be8dcbc1eab96.dir
-      size: 54473629
-      nfiles: 93
+      md5: 58632f57c788286adef51c8f12ba314d.dir
+      size: 62650182
+      nfiles: 107
     - path: data/source.json
       hash: md5
-      md5: 19767fb9449063b1e1f608cb18265236
-      size: 8588
+      md5: e6c2e35ce8170c350e7e596283560f65
+      size: 9848
   prepare:
     cmd: python -m fraud_detection.prepare
     deps:
     - path: data/raw
       hash: md5
-      md5: 788200818ff8bf175e1be8dcbc1eab96.dir
-      size: 54473629
-      nfiles: 93
+      md5: 58632f57c788286adef51c8f12ba314d.dir
+      size: 62650182
+      nfiles: 107
     - path: data/source.json
       hash: md5
-      md5: 19767fb9449063b1e1f608cb18265236
-      size: 8588
+      md5: e6c2e35ce8170c350e7e596283560f65
+      size: 9848
     - path: requirements-freeze.txt
       hash: md5
       md5: 9bf374cdea3a19f18626f73fa41421c1
       size: 2422
     - path: src/fraud_detection/prepare.py
       hash: md5
-      md5: 476484056010f606fb624d2d31282b25
-      size: 4897
+      md5: ed683cd1f64e343eb9f5506cecca35e5
+      size: 7053
     params:
       params.yaml:
+        amount_ratios: true
         data_start: '2018-04-01'
         history_windows_days:
         - 1
         - 7
         - 30
         label_delay_days: 7
-        test_end: '2018-07-03'
-        test_start: '2018-06-19'
+        terminal_windows_days:
+        - 1
+        - 7
+        test_end: '2018-07-17'
+        test_start: '2018-07-03'
         train_end: '2018-05-29'
         train_start: '2018-05-01'
         validation_end: '2018-06-12'
@@ -66,16 +70,16 @@ stages:
     outs:
     - path: data/prepared
       hash: md5
-      md5: c3dfc8c423fccaf0d541469fecd21ab9.dir
-      size: 52663370
+      md5: 6d7fc3aeae287d629b0cccca758f0b0a.dir
+      size: 82666784
       nfiles: 4
   train:
     cmd: python -m fraud_detection.train
     deps:
     - path: data/prepared
       hash: md5
-      md5: c3dfc8c423fccaf0d541469fecd21ab9.dir
-      size: 52663370
+      md5: 6d7fc3aeae287d629b0cccca758f0b0a.dir
+      size: 82666784
       nfiles: 4
     - path: requirements-freeze.txt
       hash: md5
@@ -87,8 +91,8 @@ stages:
       size: 1932
     - path: src/fraud_detection/train.py
       hash: md5
-      md5: 055b2616ff09c320fbbfbcbbb79ce06a
-      size: 2435
+      md5: 8d03327a0fdcf9f2f40297d80ac9d28f
+      size: 4148
     params:
       params.yaml:
         logistic_regression:
@@ -100,31 +104,47 @@ stages:
           n_jobs: 2
         seed: 42
         top_k: 100
+        validation_seeds:
+        - 42
+        - 43
+        - 44
     outs:
     - path: models/baseline.joblib
       hash: md5
-      md5: 22e29158baff59cd0eb924ccf5df42e0
-      size: 5427965
+      md5: 5e6532218361fed18dc1646298431734
+      size: 4326522
+    - path: models/reference.joblib
+      hash: md5
+      md5: ceb55bbf48b73241f8a041bf0c512244
+      size: 5427214
+    - path: results/experiments/validation.csv
+      hash: md5
+      md5: a5fe538953472db0b108adca98324fdc
+      size: 2618
   evaluate:
     cmd: python -m fraud_detection.evaluate
     deps:
     - path: data/prepared
       hash: md5
-      md5: c3dfc8c423fccaf0d541469fecd21ab9.dir
-      size: 52663370
+      md5: 6d7fc3aeae287d629b0cccca758f0b0a.dir
+      size: 82666784
       nfiles: 4
     - path: models/baseline.joblib
       hash: md5
-      md5: 22e29158baff59cd0eb924ccf5df42e0
-      size: 5427965
+      md5: 5e6532218361fed18dc1646298431734
+      size: 4326522
+    - path: models/reference.joblib
+      hash: md5
+      md5: ceb55bbf48b73241f8a041bf0c512244
+      size: 5427214
     - path: requirements-freeze.txt
       hash: md5
       md5: 9bf374cdea3a19f18626f73fa41421c1
       size: 2422
     - path: src/fraud_detection/evaluate.py
       hash: md5
-      md5: 37f1ad5120e8681edc8fcad47a7ae89c
-      size: 4269
+      md5: 42b77b41c4ec7b0c473922212f52a9c5
+      size: 5641
     - path: src/fraud_detection/metrics.py
       hash: md5
       md5: 9647bd8b231b9a442dbdceea6c3948f0
@@ -132,52 +152,56 @@ stages:
     outs:
     - path: reports/predictions.csv.gz
       hash: md5
-      md5: c666c1a48cd8590a41a22d3984a6d280
-      size: 2526737
+      md5: eea03bc35b99683754d93c4b74217dac
+      size: 3907314
+    - path: results/baseline/comparison.png
+      hash: md5
+      md5: 12e13e3651766aba57edc02c100da2d8
+      size: 39173
     - path: results/baseline/daily.csv
       hash: md5
-      md5: 87d04b1b96c6a2f0a0fc3b6a01c0c4d9
-      size: 2099
+      md5: 3f8a63d7a01da97ffd44c981c0de4867
+      size: 3276
     - path: results/baseline/metrics.json
       hash: md5
-      md5: 90bbe791081b6135224133d2ce7e3fe1
-      size: 1596
+      md5: de2e611ea5f067ebcbb6a0a019961a9a
+      size: 3892
     - path: results/baseline/recall.png
       hash: md5
-      md5: a5765e080fafe472d2ecdc75e337899f
-      size: 82057
+      md5: f8f278697e2dbb6f603b30e3f1ecf5e8
+      size: 98233
     - path: results/baseline/run.json
       hash: md5
-      md5: 1a1284fed55d1f9cfc87ccbded0e5d54
-      size: 10824
+      md5: 4f91d71e3fa2b5fe9555f0bb0d271f9d
+      size: 12396
   diagnose:
     cmd: python -m fraud_detection.diagnose
     deps:
     - path: data/raw
       hash: md5
-      md5: 788200818ff8bf175e1be8dcbc1eab96.dir
-      size: 54473629
-      nfiles: 93
+      md5: 58632f57c788286adef51c8f12ba314d.dir
+      size: 62650182
+      nfiles: 107
     - path: reports/predictions.csv.gz
       hash: md5
-      md5: c666c1a48cd8590a41a22d3984a6d280
-      size: 2526737
+      md5: eea03bc35b99683754d93c4b74217dac
+      size: 3907314
     - path: requirements-freeze.txt
       hash: md5
       md5: 9bf374cdea3a19f18626f73fa41421c1
       size: 2422
     - path: results/baseline/metrics.json
       hash: md5
-      md5: 90bbe791081b6135224133d2ce7e3fe1
-      size: 1596
+      md5: de2e611ea5f067ebcbb6a0a019961a9a
+      size: 3892
     - path: results/baseline/run.json
       hash: md5
-      md5: 1a1284fed55d1f9cfc87ccbded0e5d54
-      size: 10824
+      md5: 4f91d71e3fa2b5fe9555f0bb0d271f9d
+      size: 12396
     - path: src/fraud_detection/diagnose.py
       hash: md5
-      md5: c9a35bd29682d17f0462113b5d18ed15
-      size: 5095
+      md5: ac01f02fe96082a32037590b9d65830b
+      size: 5456
     - path: src/fraud_detection/metrics.py
       hash: md5
       md5: 9647bd8b231b9a442dbdceea6c3948f0
@@ -185,9 +209,9 @@ stages:
     outs:
     - path: results/diagnosis/errors.png
       hash: md5
-      md5: 52fee2065db2d00b655b0b54ddb7cecc
-      size: 40029
+      md5: e1b1c38dcaf6bd60cbd45d19f91cbdd7
+      size: 41904
     - path: results/diagnosis/summary.json
       hash: md5
-      md5: 709cf0d059423ec7bf26230dfe0df321
-      size: 1114
+      md5: 4febaa67f6c4b10dc2ef8db8be52c9e4
+      size: 1220
