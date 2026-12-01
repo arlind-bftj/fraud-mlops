@@ -1,13 +1,17 @@
 # Nos trois objectifs SMART
 
-| Date | Objectif | Mesure |
-| --- | --- | --- |
-| 16 novembre | Conserver une baseline reproductible | Deux modèles, huit variantes et trois graines. Écart des métriques ≤ 0,001 après relance dans le même environnement |
-| 30 novembre | Déployer une API et la surveiller | Cibles p95 < 500 ms et moins de 1 % d’erreurs sur 1 000 requêtes valides à 1 requête par seconde après 50 requêtes de préchauffage |
-| 14 décembre | Comparer les trois stratégies avec validation avant remplacement | Trois stratégies sur 12 semaines. Viser au moins 95 % du rappel hebdomadaire avec au moins 50 % de réentraînements en moins |
+| Objectif du séminaire | Comment on le vérifie |
+| --- | --- |
+| 1. Reproduire la baseline · 16 novembre | Relancer les 8 variantes avec 3 graines aléatoires, soit 24 entraînements. Dans le même environnement, l’écart entre les métriques doit rester inférieur ou égal à 0,001. |
+| 2. Déployer et suivre l’API · échéance initiale du 30 novembre | Après 50 requêtes de préchauffage, envoyer 1 000 requêtes valides à 1 requête par seconde. Viser un temps de réponse p95 inférieur à 500 ms et moins de 1 % d’erreurs. Mesurer séparément le démarrage à froid. |
+| 3. Comparer les trois stratégies · 14 décembre | Avec 100 alertes par jour, viser au moins 95 % du rappel de la stratégie hebdomadaire avec au moins 50 % de réentraînements en moins pour la stratégie sur alerte. On compte chaque candidat entraîné, même s’il est refusé. |
 
-La baseline retrouve 74,8 % des fraudes avec une précision de 65,1 % sur le test du 3 au 16 juillet et 100 alertes par jour. Ces mesures servent de point de départ. Les cibles API et continuous learning restent à tester.
+## Nos points de repère
 
-Le contrôle avant remplacement est un jalon du troisième objectif prévu pour le 7 décembre. On accepte le candidat si son Recall@100 est au moins égal au modèle actif sur sept jours labellisés séparés de l’entraînement.
+Le résultat du séminaire est de 912 fraudes retrouvées sur 1 220, avec 1 400 alertes. Le Recall@100 vaut 74,8 % et la Precision@100 vaut 65,1 %. Les mesures de l’API et la comparaison des stratégies restent à faire. [Résultats de la baseline](../results/baseline/metrics.json)
 
-On garde le même modèle, les mêmes variables, fenêtres et 100 alertes pour comparer les stratégies. Les labels arrivent après sept jours. On mesure aussi AP, le nombre et la durée des réentraînements. Le démarrage à froid de l’API se mesure séparément.
+Le 7 décembre est le jalon de l’objectif 3. On accepte un nouveau modèle si son Recall@100 atteint au moins celui du modèle actif sur les mêmes sept jours labellisés, réservés à la validation.
+
+On avait annoncé 12 semaines au séminaire. On a retenu 10 semaines complètes encore inédites, du 17 juillet au 24 septembre 2018 inclus. Les stratégies partent de la même forêt et voient les mêmes paiements. On attend les derniers labels jusqu’au 1er octobre inclus avant de calculer le rappel sur toute la période.
+
+Par exemple, si la stratégie hebdomadaire atteint 80 % de rappel avec 10 réentraînements, la stratégie sur alerte doit atteindre au moins 76 % avec 5 réentraînements au maximum.
