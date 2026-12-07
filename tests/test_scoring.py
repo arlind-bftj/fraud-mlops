@@ -10,14 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
-from fraud_detection.scoring import (
-    FraudScorer,
-    InvalidFeatureValueError,
-    MissingFeaturesError,
-    ScoringInputError,
-    _cached_scorer,
-    get_scorer,
-)
+from fraud_detection.scoring import FraudScorer, InvalidFeatureValueError, MissingFeaturesError, ScoringInputError, _cached_scorer, get_scorer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = REPO_ROOT / "models" / "baseline.joblib"
@@ -26,28 +19,20 @@ ORACLE_EXPECTED_PATH = REPO_ROOT / "tests" / "data" / "payment_892157_expected.j
 
 
 class _InvertedClassesModel:
-    """Minimal picklable estimator with classes_ = [1, 0] to verify class index lookup."""
-
+    # classes_ inversees pour verifier qu on lit bien la colonne de la classe 1
     classes_ = np.array([1, 0])
 
-    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
+    def predict_proba(self, frame):
         return np.array([[0.82, 0.18]] * len(frame), dtype=float)
 
 
 class FraudScorerUnitTests(unittest.TestCase):
-    def setUp(self) -> None:
+    def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.tmp_path = Path(self._tmpdir.name)
         self.feature_names = ["feat_a", "feat_b", "feat_c"]
-        train_x = pd.DataFrame(
-            [
-                [0.0, 1.0, 2.0],
-                [1.0, 0.0, 0.5],
-                [5.0, 4.0, 3.0],
-                [6.0, 5.0, 4.0],
-            ],
-            columns=self.feature_names,
-        )
+
+        train_x = pd.DataFrame([[0.0, 1.0, 2.0], [1.0, 0.0, 0.5], [5.0, 4.0, 3.0], [6.0, 5.0, 4.0]], columns=self.feature_names)
         train_y = np.array([0, 0, 1, 1])
         model = LogisticRegression(random_state=0)
         model.fit(train_x, train_y)
@@ -56,11 +41,11 @@ class FraudScorerUnitTests(unittest.TestCase):
         joblib.dump({"model": model, "features": self.feature_names, "selected_model": "logreg"}, self.model_file)
         self.expected_sha256 = hashlib.sha256(self.model_file.read_bytes()).hexdigest()
 
-    def tearDown(self) -> None:
+    def tearDown(self):
         _cached_scorer.cache_clear()
         self._tmpdir.cleanup()
 
-    def test_loads_model_once_and_computes_sha256_version(self) -> None:
+    def test_loads_model_once_and_computes_sha256_version(self):
         with patch("fraud_detection.scoring.joblib.load", wraps=joblib.load) as mock_load:
             scorer = FraudScorer(self.model_file)
             first = scorer.score({"feat_a": 1.0, "feat_b": 2.0, "feat_c": 3.0})
@@ -73,7 +58,7 @@ class FraudScorerUnitTests(unittest.TestCase):
         self.assertGreaterEqual(first["score"], 0.0)
         self.assertLessEqual(first["score"], 1.0)
 
-    def test_get_scorer_caches_by_resolved_path(self) -> None:
+    def test_get_scorer_caches_by_resolved_path(self):
         _cached_scorer.cache_clear()
         with patch("fraud_detection.scoring.joblib.load", wraps=joblib.load) as mock_load:
             scorer_one = get_scorer(self.model_file)
@@ -82,7 +67,7 @@ class FraudScorerUnitTests(unittest.TestCase):
         self.assertIs(scorer_one, scorer_two)
         self.assertEqual(mock_load.call_count, 1)
 
-    def test_feature_key_order_invariance_and_extra_keys(self) -> None:
+    def test_feature_key_order_invariance_and_extra_keys(self):
         scorer = FraudScorer(self.model_file)
         ordered = {"feat_a": 2.5, "feat_b": 1.0, "feat_c": 0.25}
         reversed_with_extra = {"extra_ignored": 999, "feat_c": 0.25, "feat_b": 1.0, "feat_a": 2.5}
@@ -93,34 +78,37 @@ class FraudScorerUnitTests(unittest.TestCase):
         self.assertEqual(res_ordered["score"], res_reversed["score"])
         self.assertEqual(res_ordered["model_version"], self.expected_sha256)
 
-    def test_uses_fraud_class_index_from_classes_attribute(self) -> None:
+    def test_uses_fraud_class_index_from_classes_attribute(self):
         inverted_file = self.tmp_path / "inverted.joblib"
         joblib.dump({"model": _InvertedClassesModel(), "features": ["x"]}, inverted_file)
+
         scorer = FraudScorer(inverted_file)
         result = scorer.score({"x": 1.0})
+
         self.assertAlmostEqual(result["score"], 0.82)
 
-    def test_score_payload_valid_and_invalid(self) -> None:
+    def test_score_payload_valid_and_invalid(self):
         scorer = FraudScorer(self.model_file)
         payload = {"features": {"feat_a": 1, "feat_b": 2, "feat_c": 3}}
+
         result = scorer.score_payload(payload)
         self.assertEqual(result["model_version"], self.expected_sha256)
         self.assertIsInstance(result["score"], float)
 
         with self.assertRaises(ScoringInputError):
-            scorer.score_payload(["not", "a", "mapping"])  # type: ignore[arg-type]
+            scorer.score_payload(["not", "a", "mapping"])
 
         with self.assertRaises(MissingFeaturesError) as ctx:
             scorer.score_payload({})
         self.assertIn("features", str(ctx.exception))
 
-    def test_rejects_non_mapping_features(self) -> None:
+    def test_rejects_non_mapping_features(self):
         scorer = FraudScorer(self.model_file)
         for bad_input in (None, [1.0, 2.0, 3.0], "feat_a=1", 42):
             with self.subTest(bad_input=bad_input), self.assertRaises(ScoringInputError):
-                scorer.score(bad_input)  # type: ignore[arg-type]
+                scorer.score(bad_input)
 
-    def test_rejects_missing_features_with_explicit_names(self) -> None:
+    def test_rejects_missing_features_with_explicit_names(self):
         scorer = FraudScorer(self.model_file)
         with self.assertRaises(MissingFeaturesError) as ctx:
             scorer.score({"feat_b": 1.0})
@@ -130,22 +118,10 @@ class FraudScorerUnitTests(unittest.TestCase):
         self.assertIn("feat_a", str(ctx.exception))
         self.assertIn("feat_c", str(ctx.exception))
 
-    def test_rejects_non_numeric_boolean_and_non_finite_values(self) -> None:
+    def test_rejects_non_numeric_boolean_and_non_finite_values(self):
         scorer = FraudScorer(self.model_file)
-        bad_values = [
-            "1.0",
-            None,
-            [1.0],
-            {"nested": 1.0},
-            True,
-            False,
-            np.bool_(True),
-            float("nan"),
-            np.nan,
-            float("inf"),
-            float("-inf"),
-            10**400,
-        ]
+        bad_values = ["1.0", None, [1.0], {"nested": 1.0}, True, False, np.bool_(True), float("nan"), np.nan, float("inf"), float("-inf"), 10**400]
+
         for bad_val in bad_values:
             with self.subTest(bad_val=repr(bad_val)), self.assertRaises(InvalidFeatureValueError) as ctx:
                 scorer.score({"feat_a": bad_val, "feat_b": 1.0, "feat_c": 2.0})
@@ -155,10 +131,9 @@ class FraudScorerUnitTests(unittest.TestCase):
 
 @unittest.skipUnless(MODEL_PATH.exists(), "models/baseline.joblib not present (e.g. CI without dvc pull)")
 class FraudScorerOracleIntegrationTests(unittest.TestCase):
-    def test_oracle_payment_892157(self) -> None:
+    def test_oracle_payment_892157(self):
         request_payload = json.loads(ORACLE_REQUEST_PATH.read_text(encoding="utf-8"))
         expected = json.loads(ORACLE_EXPECTED_PATH.read_text(encoding="utf-8"))
-
         expected_model_version = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
 
         scorer = FraudScorer(MODEL_PATH)
