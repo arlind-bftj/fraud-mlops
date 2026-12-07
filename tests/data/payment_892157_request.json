@@ -1,0 +1,20 @@
+{
+  "features": {
+    "TX_AMOUNT": 30.27,
+    "night": 1.0,
+    "weekend": 0.0,
+    "customer_count_1d": 5.0,
+    "customer_mean_1d": 53.784000000000006,
+    "customer_count_7d": 27.0,
+    "customer_mean_7d": 44.492592592592594,
+    "customer_count_30d": 92.0,
+    "customer_mean_30d": 45.28739130434782,
+    "terminal_count_1d": 0.0,
+    "terminal_risk_1d": 0.0,
+    "terminal_count_7d": 9.0,
+    "terminal_risk_7d": 0.0,
+    "amount_ratio_1d": 0.5628067826863007,
+    "amount_ratio_7d": 0.6803379672021976,
+    "amount_ratio_30d": 0.6683979608490702
+  }
+}
