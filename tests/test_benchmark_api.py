@@ -98,6 +98,52 @@ class BenchmarkApiTests(unittest.TestCase):
         self.assertTrue(report["smart_passed"])
         self.assertEqual(report["smart_verdict"], "PASS")
 
+    def test_exact_p95_excludes_cold_start_and_warmup_latencies(self):
+        # sequence deterministe : 2000 ms (cold start), 500 ms (5 chauffes), 10 ms (20 mesures)
+        timestamps = [0.0, 2.0]
+        current = 2.0
+        for _ in range(5):
+            timestamps.append(current)
+            current += 0.5
+            timestamps.append(current)
+        for _ in range(20):
+            timestamps.append(current)
+            timestamps.append(current)
+            current += 0.01
+            timestamps.append(current)
+
+        clock_iter = iter(timestamps)
+        with run_mock_server(lambda _idx: (200, b'{"score": 0.15803144, "model_version": "v1"}', 0.0)) as (url, _state):
+            report = benchmark_api.run_benchmark(url=url, payload_path=PAYLOAD_PATH, mode="custom", cold_start=True, warmup=5, requests=20, rate=0.0, clock=lambda: next(clock_iter), sleep=lambda _: None)
+
+        self.assertAlmostEqual(report["cold_start"]["latency_ms"], 2000.0, places=6)
+        self.assertAlmostEqual(report["p95_ms"], 10.0, places=6)
+        self.assertEqual(report["warmup_requests_excluded"], 5)
+        self.assertEqual(report["measured_requests"], 20)
+        self.assertEqual(report["successful_requests"], 20)
+
+    def test_error_rate_counts_http_500_invalid_json_missing_score_and_timeout(self):
+        def mixed_responder(call_index):
+            if call_index == 1:
+                return 500, b'{"error": "boom"}', 0.0
+            if call_index == 2:
+                return 200, b"{not-json", 0.0
+            if call_index == 3:
+                return 200, b'{"model_version": "v1"}', 0.0
+            if call_index == 4:
+                return 200, b'{"score": 0.2, "model_version": "v1"}', 0.2
+            return 200, b'{"score": 0.2, "model_version": "v1"}', 0.0
+
+        with run_mock_server(mixed_responder) as (url, _state):
+            report = benchmark_api.run_benchmark(url=url, payload_path=PAYLOAD_PATH, mode="custom", cold_start=False, warmup=0, requests=10, rate=0.0, timeout=0.05)
+
+        self.assertEqual(report["measured_requests"], 10)
+        self.assertEqual(report["successful_requests"], 6)
+        self.assertEqual(report["failed_requests"], 4)
+        self.assertEqual(report["errors"], {"http_errors": 1, "invalid_responses": 2, "timeouts": 1, "network_errors": 0})
+        self.assertAlmostEqual(report["error_rate"], 0.4, places=6)
+        self.assertFalse(report["smart_passed"])
+
     def test_http_errors_are_counted_and_p95_is_none_on_zero_success(self):
         with run_mock_server(lambda _idx: (503, b'{"detail": "unavailable"}', 0.0)) as (url, _state):
             report = benchmark_api.run_benchmark(url=url, payload_path=PAYLOAD_PATH, mode="custom", cold_start=False, warmup=0, requests=4, rate=0.0, sleep=lambda _: None)
@@ -176,6 +222,21 @@ class BenchmarkApiTests(unittest.TestCase):
         self.assertNotIn(secret_value, stdout_buf.getvalue())
         self.assertNotIn(secret_value, stderr_buf.getvalue())
         self.assertNotIn(secret_value, json_text)
+
+    def test_default_authorization_bearer_header_from_env(self):
+        secret_value = "bearer-secret-abc-123"
+        env_name = "TEST_BENCHMARK_BEARER_TOKEN"
+
+        with run_mock_server(lambda _idx: (200, b'{"score": 0.15, "model_version": "v1"}', 0.0)) as (url, state):
+            with patch.dict(os.environ, {env_name: secret_value}, clear=False):
+                report = benchmark_api.run_benchmark(url=url, payload_path=PAYLOAD_PATH, mode="custom", cold_start=False, warmup=0, requests=2, rate=0.0, auth_env=env_name)
+
+        self.assertTrue(report["auth_configured"])
+        self.assertEqual(report["auth_header"], "Authorization")
+        self.assertEqual(len(state["headers"]), 2)
+        for req_headers in state["headers"]:
+            self.assertEqual(req_headers.get("authorization"), f"Bearer {secret_value}")
+        self.assertNotIn(secret_value, json.dumps(report))
 
     def test_cli_execution_with_subprocess_and_output_json(self):
         with run_mock_server(lambda _idx: (200, b'{"score": 0.15803144, "model_version": "abc123"}', 0.0)) as (url, state):
