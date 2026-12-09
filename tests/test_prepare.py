@@ -1,6 +1,5 @@
 from pathlib import Path
 import unittest
-
 import pandas as pd
 import yaml
 from fraud_detection.prepare import get_replay_period, make_features, split_data
