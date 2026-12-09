@@ -43,22 +43,5 @@ def label_is_available(transaction_id, event_time, label_available_at, label, cu
     # On attend la confirmation avant de rendre le label disponible
     return label_available_at <= cutoff
 
-
-def build_confirmations_table(transactions, delay_days=7):
-    if delay_days < 0:
-        raise ValueError("Le délai de confirmation doit être positif ou nul")
-    required = {"TRANSACTION_ID", "TX_DATETIME", "TX_FRAUD"}
-    if not required.issubset(transactions.columns):
-        raise ValueError("Colonnes requises manquantes dans les transactions")
-
-    tx_times = pd.to_datetime(transactions["TX_DATETIME"], utc=True)
-    confirmations = pd.DataFrame({
-        "TRANSACTION_ID": transactions["TRANSACTION_ID"].to_numpy(),
-        "TX_FRAUD": transactions["TX_FRAUD"].astype(int).to_numpy(),
-        "label_available_at": tx_times + pd.Timedelta(days=delay_days),
-    })
-    scoring_payments = transactions.drop(columns=["TX_FRAUD"]).copy()
-    return scoring_payments, confirmations
-
 if __name__ == "__main__":
     unittest.main()
