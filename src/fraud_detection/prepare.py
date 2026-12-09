@@ -11,13 +11,13 @@ import yaml
 DATA_REVISION = "6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a"
 DATA_URL = f"https://raw.githubusercontent.com/Fraud-Detection-Handbook/simulated-data-raw/{DATA_REVISION}/data"
 
-
-def load_data(params):
+def load_data(params, end_date=None):
     folder = Path("data/raw") / DATA_REVISION
     folder.mkdir(parents=True, exist_ok=True)
     frames = []
     hashes = {}
-    for day in pd.date_range(params["data_start"], params["test_end"], inclusive="left"):
+    stop = end_date or params["test_end"]
+    for day in pd.date_range(params["data_start"], stop, inclusive="left"):
         filename = f"{day:%Y-%m-%d}.pkl"
         path = folder / filename
         if not path.exists():
@@ -111,7 +111,31 @@ def split_data(data, params):
             raise ValueError(f"La période {name} doit contenir les deux classes")
         splits[name] = part
     return splits
+    
+def get_replay_period(params, mode="verification"):
+    replay = params["replay"]
+    if mode not in replay["modes"]:
+        raise ValueError(f"Mode de rejeu inconnu : {mode}")
+    period = replay["modes"][mode]
+    start = pd.Timestamp(period["start"], tz="UTC")
+    end = pd.Timestamp(period["end"], tz="UTC")
+    data_start = pd.Timestamp(replay["data_start"], tz="UTC")
+    observation_end = pd.Timestamp(replay["observation_end"], tz="UTC")
+    delay = pd.Timedelta(days=params["label_delay_days"])
 
+    if not (data_start < start < end):
+        raise ValueError("Les bornes du rejeu doivent être chronologiques")
+    if end + delay > observation_end:
+        raise ValueError("La fin d'observation doit couvrir le délai des labels")
+
+    return {
+        "mode": mode,
+        "data_start": data_start,
+        "start": start,
+        "end": end,
+        "observation_end": observation_end,
+        "days": (end - start).days,
+    }
 
 def main():
     params = yaml.safe_load(Path("params.yaml").read_text())
