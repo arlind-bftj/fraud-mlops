@@ -1,4 +1,3 @@
-import pandas as pd
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -61,12 +60,5 @@ def build_confirmations_table(transactions, delay_days=7):
     scoring_payments = transactions.drop(columns=["TX_FRAUD"]).copy()
     return scoring_payments, confirmations
 
-
-def available_confirmations(confirmations, current_time):
-    cutoff = pd.Timestamp(current_time)
-    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
-        raise ValueError("L'heure simulée doit contenir un fuseau horaire")
-    mask = confirmations["label_available_at"] <= cutoff
-    return confirmations.loc[mask].reset_index(drop=True)
 if __name__ == "__main__":
     unittest.main()
