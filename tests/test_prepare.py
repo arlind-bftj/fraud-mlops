@@ -1,9 +1,8 @@
+from pathlib import Path
 import unittest
 
 import pandas as pd
-
-from fraud_detection.prepare import make_features, split_data
-
+import yaml
 
 class FeatureTests(unittest.TestCase):
     def setUp(self):
@@ -70,7 +69,26 @@ class SplitTests(unittest.TestCase):
         self.params["data_start"] = "2018-04-02"
         with self.assertRaises(ValueError):
             split_data(self.data, self.params)
+class ReplayConfigTests(unittest.TestCase):
+    def setUp(self):
+        self.params = yaml.safe_load(Path("params.yaml").read_text())
 
+    def test_replay_periods_durations_and_edges(self):
+        verif = get_replay_period(self.params, "verification")
+        comp = get_replay_period(self.params, "comparison")
+
+        self.assertEqual(verif["days"], 14)
+        self.assertEqual(comp["days"], 70)
+        self.assertEqual(verif["data_start"], pd.Timestamp("2018-04-01", tz="UTC"))
+        self.assertEqual(comp["observation_end"], pd.Timestamp("2018-10-02", tz="UTC"))
+        # Le dernier paiement scoré du rejeu final est avant le 25 septembre 00:00 UTC (donc le 24 au soir)
+        self.assertEqual(comp["end"], pd.Timestamp("2018-09-25", tz="UTC"))
+
+    def test_seminar_baseline_params_remain_available(self):
+        for key in ["seed", "top_k", "label_delay_days", "data_start", "train_start", "train_end", "validation_start", "validation_end", "test_start", "test_end"]:
+            self.assertIn(key, self.params)
+        self.assertEqual(self.params["test_start"], "2018-07-03")
+        self.assertEqual(self.params["test_end"], "2018-07-17")
 
 if __name__ == "__main__":
     unittest.main()
