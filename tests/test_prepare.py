@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 import yaml
-
+from fraud_detection.prepare import get_replay_period, make_features, split_data
 class FeatureTests(unittest.TestCase):
     def setUp(self):
         self.data = pd.DataFrame({
