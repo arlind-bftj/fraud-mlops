@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
@@ -92,5 +90,5 @@ def confirmed_report(scores, confirmations, as_of, alerts=None, top_k=100):
 
 def confirmed_report_from_files(scores_log_path, confirmations, as_of, alerts_path=None, top_k=100):
     scores = pd.read_csv(scores_log_path)
-    alerts = pd.read_csv(alerts_path) if alerts_path is not None and Path(alerts_path).exists() else None
+    alerts = pd.read_csv(alerts_path) if alerts_path is not None else None
     return confirmed_report(scores, confirmations, as_of, alerts=alerts, top_k=top_k)

@@ -136,6 +136,10 @@ class ConfirmedReportFromReplayFilesTests(unittest.TestCase):
             self.assertAlmostEqual(summary["recall_at_k"], 0.5)
             self.assertAlmostEqual(summary["precision_at_k"], 1.0)
 
+            missing_alerts = Path(tmpdir) / "missing_alerts.csv"
+            with self.assertRaises(FileNotFoundError):
+                confirmed_report_from_files(result["log_path"], confirmations, "2018-07-11T00:00:00Z", alerts_path=missing_alerts, top_k=1)
+
 
 if __name__ == "__main__":
     unittest.main()

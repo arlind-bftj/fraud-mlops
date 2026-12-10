@@ -1,10 +1,12 @@
+import argparse
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
-from fraud_detection.contracts import available_confirmations
+from fraud_detection.contracts import available_confirmations, build_confirmations_table
 from fraud_detection.metrics import select_daily_alerts
-from fraud_detection.prepare import make_features
+from fraud_detection.prepare import load_data, make_features
 from fraud_detection.scoring import DEFAULT_MODEL_PATH, get_scorer
 from fraud_detection.train import build_feature_sets
 
@@ -141,3 +143,35 @@ def generate_daily_alerts(scores_log_path, top_k=100, alerts_output_path=None):
         out_path.parent.mkdir(parents=True, exist_ok=True)
         alerts.to_csv(out_path, index=False)
     return alerts
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Rejouer et scorer une journée de paiements")
+    parser.add_argument("--day", default="2018-07-03")
+    parser.add_argument("--strategy", default="fixed")
+    parser.add_argument("--run-id", default="default")
+    parser.add_argument("--output-dir", default="results/replay")
+    parser.add_argument("--model-path", default=str(DEFAULT_MODEL_PATH))
+    parser.add_argument("--params-path", default="params.yaml")
+    args = parser.parse_args(argv)
+
+    params = yaml.safe_load(Path(args.params_path).read_text())
+    next_day = (pd.Timestamp(args.day) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    raw_data, _ = load_data(params, end_date=next_day)
+    payments, confirmations = build_confirmations_table(raw_data, delay_days=params["label_delay_days"])
+
+    result = run_replay_day(
+        payments,
+        confirmations,
+        args.day,
+        params,
+        strategy=args.strategy,
+        run_id=args.run_id,
+        output_dir=args.output_dir,
+        model_path=args.model_path,
+    )
+    print(f"{len(result['scores'])} paiements scorés -> {result['log_path']}")
+
+
+if __name__ == "__main__":
+    main()

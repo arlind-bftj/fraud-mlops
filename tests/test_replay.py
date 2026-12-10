@@ -2,7 +2,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import joblib
 import pandas as pd
+from sklearn.dummy import DummyClassifier
 import yaml
 
 from fraud_detection.contracts import build_confirmations_table
@@ -13,6 +15,7 @@ from fraud_detection.replay import (
     replay_day_features,
     run_replay_day,
 )
+from fraud_detection.scoring import compute_file_sha256
 
 
 class _DummyScorer:
@@ -131,6 +134,25 @@ class ScoreLoggingAndAlertsTests(unittest.TestCase):
             self.assertEqual(len(df_weekly), 3)
             for col in ["TRANSACTION_ID", "TX_DATETIME", "score", "model_version", "strategy", "run_id"]:
                 self.assertIn(col, df_fixed.columns)
+
+    def test_run_replay_day_uses_real_joblib_scorer(self):
+        payments, confirmations = build_confirmations_table(self.transactions, delay_days=7)
+        model = DummyClassifier(strategy="constant", constant=1)
+        model.fit(pd.DataFrame({"TX_AMOUNT": [10.0, 20.0]}), [0, 1])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            model_path = Path(tmpdir) / "dummy.joblib"
+            joblib.dump({"model": model, "features": ["TX_AMOUNT"]}, model_path)
+            expected_version = compute_file_sha256(model_path)
+
+            res = run_replay_day(
+                payments, confirmations, "2018-07-03", self.params,
+                strategy="fixed", run_id="trial-real", output_dir=tmpdir, model_path=model_path,
+            )
+            df = pd.read_csv(res["log_path"])
+            self.assertEqual(len(df), 3)
+            self.assertTrue((df["model_version"] == expected_version).all())
+            self.assertTrue((df["score"] == 1.0).all())
 
     def test_daily_alerts_tie_breaking_and_small_batch_without_labels(self):
         # Aucune colonne TX_FRAUD présente ; deux scores égaux (0.5) sur tx 200 et tx 100
