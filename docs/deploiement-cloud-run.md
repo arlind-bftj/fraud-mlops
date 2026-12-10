@@ -60,3 +60,33 @@ gcloud run services update-traffic fraud-api \
 ```
 
 3. Vérifier ensuite que le trafic pointe bien sur la bonne révision et relancer l'appel `POST /score` sur `payment_892157_request.json` pour confirmer que le champ `model_version` renvoyé correspond à la version attendue.
+
+## Bilan du benchmark sur 1 000 requêtes (ticket #12)
+
+Pour mesurer les performances réelles de l'API dans le cloud, nous avons exécuté le script de benchmark `scripts/benchmark_api.py` le 2026-12-10 (heure UTC) sur la révision `fraud-api-00001-pcv` déployée dans la région `europe-west6`.
+
+Commande exacte utilisée (le jeton d'authentification est généré à la volée sans rien stocker en dur) :
+
+```bash
+python scripts/benchmark_api.py \
+  --url https://fraud-api-su735engbq-oa.a.run.app/score \
+  --mode smart \
+  --auth-token "$(gcloud auth print-identity-token)" \
+  --output-json results/api/cloud_run_benchmark.json \
+  --output-txt results/api/cloud_run_benchmark.txt
+```
+
+Les résultats complets sont enregistrés dans `results/api/cloud_run_benchmark.json` et `results/api/cloud_run_benchmark.txt` :
+
+- Appel à froid (mesuré séparément) : `377.24 ms` (statut HTTP `200`)
+- Appels de chauffe exclus de la mesure : 50 requêtes
+- Appels mesurés : 1 000 requêtes à 1 req/s (999 réussies, 1 échec)
+- Latence p95 sur les appels mesurés valides : `259.60 ms`
+- Erreurs mesurées : 1 timeout (`0.10 %`), aucune erreur HTTP, aucune réponse invalide et aucune erreur réseau
+
+Verdict par rapport aux objectifs SMART :
+
+- Latence p95 inférieure à 500 ms : PASS (`259.60 ms < 500 ms`)
+- Taux d'erreurs inférieur à 1 % : PASS (`0.10 % < 1 %`)
+
+Les appels correspondants ont été vérifiés dans les journaux Cloud Run sur la révision `fraud-api-00001-pcv`. Un extrait des logs avec les codes HTTP `200` et les temps de réponse est conservé dans `results/api/cloud_run_logs_sample.txt`.

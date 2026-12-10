@@ -1,0 +1,9 @@
+Benchmark URL: https://fraud-api-su735engbq-oa.a.run.app/score
+Mode: smart (rate=1.0 req/s, timeout=10.0s)
+Cold start (separate): 377.24 ms | status=OK | http=200
+Warmup requests (excluded): 50
+Measured requests: 1000 (success=999, failed=1)
+p95 latency (valid measured): 259.60 ms
+Errors (measured): http=0, invalid=0, timeout=1, network=0
+Error rate: 0.10% (0.001000)
+SMART verdict (p95 < 500 ms & error_rate < 1%): PASS

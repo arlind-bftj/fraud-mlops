@@ -1,0 +1,33 @@
+{
+  "url": "https://fraud-api-su735engbq-oa.a.run.app/score",
+  "mode": "smart",
+  "rate_rps": 1.0,
+  "timeout_s": 10.0,
+  "auth_configured": true,
+  "auth_header": "Authorization",
+  "cold_start": {
+    "latency_ms": 377.23954799730564,
+    "success": true,
+    "error_category": null,
+    "http_status": 200,
+    "error_detail": null
+  },
+  "warmup_requests_excluded": 50,
+  "measured_requests": 1000,
+  "successful_requests": 999,
+  "failed_requests": 1,
+  "p95_ms": 259.5978892022683,
+  "errors": {
+    "http_errors": 0,
+    "invalid_responses": 0,
+    "timeouts": 1,
+    "network_errors": 0
+  },
+  "error_rate": 0.001,
+  "smart_thresholds": {
+    "p95_ms_lt": 500.0,
+    "error_rate_lt": 0.01
+  },
+  "smart_verdict": "PASS",
+  "smart_passed": true
+}
