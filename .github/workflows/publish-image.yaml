@@ -1,0 +1,120 @@
+name: Publish API image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'mlops-baftiju-project' }}
+  ARTIFACT_REGISTRY_REGION: ${{ vars.ARTIFACT_REGISTRY_REGION || 'europe-west6' }}
+  ARTIFACT_REGISTRY_REPO: ${{ vars.ARTIFACT_REGISTRY_REPO || 'fraud-api' }}
+  IMAGE_NAME: ${{ vars.IMAGE_NAME || 'fraud-api' }}
+
+jobs:
+  publish:
+    name: Test, build and push API image
+    # oidc gcp autorise uniquement sur main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-freeze.txt
+
+      - name: Install dependencies and package
+        run: |
+          python -m pip install -r requirements-freeze.txt
+          python -m pip install --no-build-isolation --no-deps -e .
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Connect to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          workload_identity_provider: projects/226346109698/locations/global/workloadIdentityPools/fraud-github/providers/github
+          service_account: fraud-github-actions@mlops-baftiju-project.iam.gserviceaccount.com
+
+      - name: Restore model and compute SHA-256
+        id: model
+        run: |
+          dvc pull models/baseline.joblib
+          test -f models/baseline.joblib
+          model_version=$(python -c 'from fraud_detection.scoring import compute_file_sha256; print(compute_file_sha256("models/baseline.joblib"))')
+          echo "model_version=${model_version}" >> "$GITHUB_OUTPUT"
+          echo "Model version (SHA-256): ${model_version}"
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${ARTIFACT_REGISTRY_REGION}-docker.pkg.dev" --quiet
+
+      - name: Build and push Docker image
+        id: image
+        env:
+          MODEL_VERSION: ${{ steps.model.outputs.model_version }}
+        run: |
+          short_sha="${GITHUB_SHA::7}"
+          image_repo="${ARTIFACT_REGISTRY_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${ARTIFACT_REGISTRY_REPO}/${IMAGE_NAME}"
+          image_tag="sha-${short_sha}"
+          image_tagged="${image_repo}:${image_tag}"
+
+          docker build \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "fraud_mlops.model_version=${MODEL_VERSION}" \
+            -t "${image_tagged}" \
+            .
+          docker push "${image_tagged}"
+
+          # repodigests est renseigne uniquement apres le push dans le registre
+          image_ref=$(docker inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' "${image_tagged}" | grep -F "${image_repo}@sha256:" | head -n 1)
+          if [ -z "${image_ref}" ]; then
+            echo "Could not resolve published image digest for ${image_tagged}" >&2
+            exit 1
+          fi
+
+          echo "image_tag=${image_tag}" >> "$GITHUB_OUTPUT"
+          echo "image_tagged=${image_tagged}" >> "$GITHUB_OUTPUT"
+          echo "image_ref=${image_ref}" >> "$GITHUB_OUTPUT"
+
+      - name: Write publication summary
+        env:
+          MODEL_VERSION: ${{ steps.model.outputs.model_version }}
+          IMAGE_TAG: ${{ steps.image.outputs.image_tag }}
+          IMAGE_TAGGED: ${{ steps.image.outputs.image_tagged }}
+          IMAGE_REF: ${{ steps.image.outputs.image_ref }}
+        run: |
+          echo "Commit Git : ${GITHUB_SHA}"
+          echo "Model version (SHA-256) : ${MODEL_VERSION}"
+          echo "Image taguee : ${IMAGE_TAGGED}"
+          echo "Reference exacte pour #11 : ${IMAGE_REF}"
+
+          cat <<EOF >> "$GITHUB_STEP_SUMMARY"
+          ## Image API publiee
+
+          - Commit Git : \`${GITHUB_SHA}\`
+          - Tag : \`${IMAGE_TAG}\`
+          - Version du modele (SHA-256) : \`${MODEL_VERSION}\`
+          - Image taguee : \`${IMAGE_TAGGED}\`
+
+          Reference exacte a copier pour le ticket #11 :
+
+          \`\`\`text
+          ${IMAGE_REF}
+          \`\`\`
+          EOF
