@@ -1,0 +1,47 @@
+name: Monitor replay scores
+on:
+  workflow_dispatch:
+    inputs:
+      replay_run_id:
+        description: Identifiant du rejeu archivé dans GCS
+        required: true
+        default: verification-48610672542-1
+permissions:
+  contents: read
+jobs:
+  monitor:
+    name: Plot daily scores against validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-freeze.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-freeze.txt
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Connect to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: mlops-baftiju-project
+          workload_identity_provider: projects/226346109698/locations/global/workloadIdentityPools/fraud-github/providers/github
+          service_account: fraud-github-actions@mlops-baftiju-project.iam.gserviceaccount.com
+      - name: Restore validation data and model
+        run: dvc pull prepare train
+      - name: Plot daily scores against validation
+        env:
+          REPLAY_RUN_ID: ${{ inputs.replay_run_id }}
+        run: python -m fraud_detection.score_monitoring --replay-run-id "$REPLAY_RUN_ID" --monitoring-id "monitoring-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: score-monitoring
+          path: results/monitoring/
+          retention-days: 30
