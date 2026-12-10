@@ -44,7 +44,7 @@ Sur les 14 jours du séminaire, la première forêt avait retrouvé 425 fraudes.
 
 Aujourd’hui, DVC enchaîne la préparation des données, l’entraînement et l’évaluation. GitHub Actions lance les tests et, sur `main`, reproduit la pipeline et sauvegarde les fichiers dans Google Cloud Storage.
 
-La prochaine étape est de rendre le modèle accessible par une API, un service auquel on envoie les informations d’un paiement pour obtenir son score. On vérifiera ensuite les 100 alertes par jour avec le modèle fixe. Une fois le rejeu validé, on ajoutera le réentraînement hebdomadaire puis le réentraînement sur alerte. [Schéma de l’architecture](docs/architecture.md) · [Objectifs SMART](docs/objectifs-smart.md) · [Sources](docs/sources.md)
+La prochaine étape est de rendre le modèle accessible par une API, un service auquel on envoie les informations d’un paiement pour obtenir son score. On vérifiera ensuite les 100 alertes par jour avec le modèle fixe. Une fois le rejeu validé, on ajoutera le réentraînement hebdomadaire puis le réentraînement sur alerte. [Schéma de l’architecture](docs/architecture.md) · [Objectifs SMART](docs/objectifs-smart.md) · [Déploiement Cloud Run](docs/deploiement-cloud-run.md) · [Sources](docs/sources.md)
 
 ## Prendre une tâche
 
