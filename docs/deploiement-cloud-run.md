@@ -65,15 +65,16 @@ gcloud run services update-traffic fraud-api \
 
 Pour mesurer les performances réelles de l'API dans le cloud, nous avons exécuté le script de benchmark `scripts/benchmark_api.py` le 2026-12-10 (heure UTC) sur la révision `fraud-api-00001-pcv` déployée dans la région `europe-west6`.
 
-Commande exacte utilisée (le jeton d'authentification est généré à la volée sans rien stocker en dur) :
+Commande exacte utilisée (le jeton d'authentification est placé dans une variable d'environnement à la volée sans rien stocker en dur, et la sortie texte du script est copiée dans un fichier via `tee`) :
 
 ```bash
+export API_AUTH_TOKEN="$(gcloud auth print-identity-token)"
 python scripts/benchmark_api.py \
   --url https://fraud-api-su735engbq-oa.a.run.app/score \
   --mode smart \
-  --auth-token "$(gcloud auth print-identity-token)" \
+  --auth-env API_AUTH_TOKEN \
   --output-json results/api/cloud_run_benchmark.json \
-  --output-txt results/api/cloud_run_benchmark.txt
+  | tee results/api/cloud_run_benchmark.txt
 ```
 
 Les résultats complets sont enregistrés dans `results/api/cloud_run_benchmark.json` et `results/api/cloud_run_benchmark.txt` :
