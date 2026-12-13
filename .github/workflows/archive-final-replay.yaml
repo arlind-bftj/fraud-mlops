@@ -1,0 +1,54 @@
+name: Archive final replay
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Identifiant du rejeu (final-comparison-<numéro>-1)
+        required: true
+      mode:
+        description: Période du rejeu à archiver
+        type: choice
+        options: [comparison, verification]
+        default: comparison
+permissions:
+  contents: read
+jobs:
+  archive:
+    name: Check and archive the three replays
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-freeze.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-freeze.txt
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Connect to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: mlops-baftiju-project
+          workload_identity_provider: projects/226346109698/locations/global/workloadIdentityPools/fraud-github/providers/github
+          service_account: fraud-github-actions@mlops-baftiju-project.iam.gserviceaccount.com
+      - name: Restore initial model
+        run: dvc pull train
+      - name: Check payments and archive configuration and models
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python -m fraud_detection.final_archive --run-id "$RUN_ID" --mode "$MODE" --upload | tee archive.md
+          cat archive.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-archive
+          path: results/final-archive/*/manifest.json
+          retention-days: 90
