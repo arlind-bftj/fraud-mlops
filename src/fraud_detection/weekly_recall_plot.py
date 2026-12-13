@@ -164,7 +164,8 @@ def format_weekly_summary(weekly_by_strategy, attempts_by_strategy):
 
 def plot_weekly_recall(weekly_by_strategy, attempts_by_strategy, output_png, start_date, end_excluded, top_k=100, svg_path=None):
     """Trace les 3 courbes de rappel hebdomadaire et la piste des tentatives de réentraînement."""
-    start_ts, end_ts = _utc_day(start_date), _utc_day(end_excluded)
+    # end_excluded est exclu donc la periode affichee s'arrete la veille
+    start_ts, end_ts = _utc_day(start_date), _utc_day(end_excluded) - pd.Timedelta(days=1)
     n_weeks = len(weekly_by_strategy["fixed"])
 
     fig, (ax_recall, ax_attempts) = plt.subplots(2, 1, figsize=(11.5, 6.8), sharex=True, gridspec_kw={"height_ratios": [4.0, 1.2], "hspace": 0.14})
