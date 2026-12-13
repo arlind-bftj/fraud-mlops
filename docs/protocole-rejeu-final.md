@@ -24,6 +24,13 @@ Avant chaque lancement, `fraud_detection.final_replay` vérifie que `params.yaml
 
 ## Commandes
 
+Sur un environnement vierge, on installe d'abord les dépendances puis le paquet local pour que `fraud_detection` soit reconnu par Python :
+
+```bash
+pip install -r requirements-freeze.txt
+pip install -e . --no-deps
+```
+
 Les trois stratégies utilisent les mêmes données et écrivent le même format de résultat : `scores.csv`, `alerts.csv`, `daily.csv`, `decisions.jsonl`, `report.json` et `final_summary.json`.
 
 ```bash

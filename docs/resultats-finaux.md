@@ -27,3 +27,17 @@ Chaque stratégie émet 7 000 alertes (100 par jour). Un candidat refusé compte
 | Candidats entraînés par la stratégie sur alerte | au moins 50 % de candidats en moins que l'hebdomadaire | au plus 5 | 0 | atteint |
 
 La stratégie sur alerte n'a entraîné aucun candidat : la règle de déclenchement ne s'est jamais activée, elle a donc gardé la forêt de départ pendant les 10 semaines, comme la stratégie fixe.
+
+## Reproduire le tableau depuis les artefacts
+
+Sur un poste neuf (après avoir installé les dépendances et le paquet avec `pip install -r requirements-freeze.txt` puis `pip install -e . --no-deps`), on peut recalculer le tableau comparatif sans relancer les entraînements. On récupère les trois dossiers `fixed/`, `weekly/` et `alert/` depuis le bucket, le dossier `archive/` contenant quant à lui le manifeste, la configuration et le modèle de départ.
+
+```bash
+mkdir -p results/final-replay
+gcloud storage cp -r \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/fixed \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/weekly \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/alert \
+  results/final-replay/
+python -m fraud_detection.final_replay --compare results/final-replay/
+```
