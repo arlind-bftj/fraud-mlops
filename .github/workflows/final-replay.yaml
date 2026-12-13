@@ -1,0 +1,85 @@
+name: Final replay
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: verification = période connue (3-16 juillet) ; comparison = 10 semaines finales (#28)
+        type: choice
+        options: [verification, comparison]
+        default: verification
+      confirm_final_period:
+        description: Cocher seulement pour ouvrir la période finale dans #28
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  replay:
+    name: Replay ${{ matrix.strategy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        strategy: [fixed, weekly, alert]
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-freeze.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-freeze.txt
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Connect to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: mlops-baftiju-project
+          workload_identity_provider: projects/226346109698/locations/global/workloadIdentityPools/fraud-github/providers/github
+          service_account: fraud-github-actions@mlops-baftiju-project.iam.gserviceaccount.com
+      - name: Restore data and initial model
+        run: dvc pull download train
+      - name: Replay with the frozen protocol
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_final_period }}
+          STRATEGY: ${{ matrix.strategy }}
+        run: |
+          FLAG=""
+          if [ "$CONFIRM" = "true" ]; then FLAG="--confirm-final-period"; fi
+          python -m fraud_detection.final_replay --strategy "$STRATEGY" --mode "$MODE" $FLAG --run-id "final-${MODE}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --upload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-${{ matrix.strategy }}
+          path: results/final-replay/
+          retention-days: 90
+  compare:
+    name: Compare the three strategies
+    needs: replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-freeze.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-freeze.txt
+          python -m pip install --no-build-isolation --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: final-*
+          path: results/final-replay/
+          merge-multiple: true
+      - name: Comparison table
+        run: |
+          python -m fraud_detection.final_replay --compare results/final-replay/ | tee comparison.md
+          cat comparison.md >> "$GITHUB_STEP_SUMMARY"
