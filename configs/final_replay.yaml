@@ -1,0 +1,56 @@
+# Protocole figé du rejeu final (#27). À ne plus modifier une fois la période finale ouverte (#28).
+# Les valeurs viennent de params.yaml et des tickets #13, #21 à #26 ; fraud_detection.final_replay
+# refuse de lancer un rejeu si ce fichier, params.yaml, le code ou le modèle de départ ne concordent pas.
+protocol_version: 1
+frozen_on: '2026-12-13'
+
+data:
+  source: Fraud-Detection-Handbook/simulated-data-raw
+  revision: 6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a
+  history_start: '2018-04-01'
+
+periods:
+  # Période connue : sert à vérifier les commandes avant d'ouvrir la période finale
+  verification:
+    start: '2018-07-03'
+    end_excluded: '2018-07-17'
+  # Période finale : 10 semaines inédites, ouvertes une seule fois dans #28
+  comparison:
+    start: '2018-07-17'
+    end_excluded: '2018-09-25'
+  last_labels_included: '2018-10-01'
+
+initial_model:
+  path: models/baseline.joblib
+  sha256: cd962613661d0c86b77489a60a3b99674048b3b8885d8d91989214de25cecacd
+
+label_delay_days: 7
+alerts_per_day: 100
+
+retraining:
+  # Candidat : même forêt que le séminaire (params.yaml, random_forest), mêmes 16 colonnes
+  train_days: 28
+  validation_days: 7
+  # Le candidat remplace le modèle actif si son Recall@100 est supérieur ou égal
+  # sur les mêmes 7 jours confirmés, réservés à la validation (#23)
+  acceptance: candidate_recall_at_k >= active_recall_at_k
+
+strategies:
+  fixed:
+    description: La forêt de départ sert pendant toute la période.
+  weekly:
+    description: Un candidat est entraîné tous les 7 jours, à partir du premier jour de la période.
+    interval_days: 7
+  alert:
+    description: Un candidat est entraîné quand le rappel des 7 derniers jours confirmés baisse de plus de 5 points.
+    # Recall@100 de la forêt de départ sur la validation du séminaire : 423 fraudes détectées sur 557
+    reference_recall: 0.7594254937163375
+    window_days: 7
+    drop_threshold: 0.05
+    cooldown_days: 7
+
+# Objectif SMART 3 : la stratégie sur alerte atteint au moins 95 % du rappel hebdomadaire
+# avec au moins 50 % de candidats entraînés en moins (chaque candidat compte, même refusé)
+success_criterion:
+  min_recall_ratio_vs_weekly: 0.95
+  max_trained_ratio_vs_weekly: 0.5
