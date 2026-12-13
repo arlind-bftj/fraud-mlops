@@ -8,10 +8,10 @@
 
 ## Nos points de repère
 
-Le résultat du séminaire est de 912 fraudes retrouvées sur 1 220, avec 1 400 alertes. Le Recall@100 vaut 74,8 % et la Precision@100 vaut 65,1 %. Les mesures de l’API et la comparaison des stratégies restent à faire. [Résultats de la baseline](../results/baseline/metrics.json)
+Les trois objectifs SMART sont aujourd’hui vérifiés et atteints :
 
-Le 7 décembre est le jalon de l’objectif 3. On accepte un nouveau modèle si son Recall@100 atteint au moins celui du modèle actif sur les mêmes sept jours labellisés, réservés à la validation.
+- Baseline (objectif 1) : sur la période de test initiale de 14 jours, le modèle retrouve 912 fraudes sur 1 220 avec 1 400 alertes, soit un Recall@100 de 74,8 % et une Precision@100 de 65,1 %. [Résultats de la baseline](../results/baseline/metrics.json)
+- API Cloud Run (objectif 2) : sur 1 000 requêtes mesurées à 1 requête par seconde après 50 requêtes de préchauffage, le temps de réponse p95 est de 259,60 ms (sous le seuil de 500 ms) et le taux d’erreurs est de 0,10 % (1 timeout sur 1 000, sous le seuil de 1 %). Le démarrage à froid (cold start), mesuré séparément, est de 377,24 ms. [Déploiement Cloud Run](deploiement-cloud-run.md)
+- Comparaison des stratégies (objectif 3) : l’objectif est atteint sur les 10 semaines finales. La stratégie sur alerte obtient 74,78 % de rappel avec 0 candidat entraîné, contre 74,96 % de rappel et 10 candidats entraînés (dont 6 refusés) pour la stratégie hebdomadaire. Elle garde donc 99,8 % du rappel hebdomadaire (pour une cible d’au moins 71,21 %, soit 95 % de l’hebdomadaire) avec 100 % de réentraînements en moins (pour un maximum de 5 candidats autorisés). [Résultats finaux](resultats-finaux.md)
 
-On avait annoncé 12 semaines au séminaire. On a retenu 10 semaines complètes encore inédites, du 17 juillet au 24 septembre 2018 inclus. Les stratégies partent de la même forêt et voient les mêmes paiements. On attend les derniers labels jusqu’au 1er octobre inclus avant de calculer le rappel sur toute la période.
-
-Par exemple, si la stratégie hebdomadaire atteint 80 % de rappel avec 10 réentraînements, la stratégie sur alerte doit atteindre au moins 76 % avec 5 réentraînements au maximum.
+On avait prévu 12 semaines au départ, puis on a retenu 10 semaines complètes encore inédites, du 17 juillet au 24 septembre 2018 inclus, en attendant les dernières confirmations jusqu’au 1er octobre inclus avant de calculer le rappel global. Les trois stratégies partent de la même forêt aléatoire et voient exactement les mêmes paiements. Un candidat remplace le modèle actif uniquement si son Recall@100 atteint au moins celui du modèle actif sur les mêmes sept jours confirmés réservés à la validation.

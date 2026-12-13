@@ -1,6 +1,6 @@
 # Comment les paiements traversent notre système
 
-Le premier bloc fonctionne depuis le séminaire. Les trois autres décrivent la suite. On les construira dans cet ordre pour pouvoir tester chaque étape avec la forêt déjà entraînée.
+Les quatre blocs ci-dessous sont tous en place. Le premier permet d’entraîner et de stocker la forêt aléatoire de départ, puis les trois suivants assurent la mise en service de l’API, le rejeu jour par jour des paiements et le réentraînement du modèle.
 
 ```mermaid
 flowchart TB
@@ -12,7 +12,7 @@ flowchart TB
         dvc --> results["Métriques et graphiques du séminaire"]
     end
 
-    subgraph deploy["2. Mise en service · à construire"]
+    subgraph deploy["2. Mise en service · en place"]
         image["BentoML et Docker · emballer le modèle évalué"] --> registry["Artifact Registry · conserver chaque image"]
         registry --> api["Cloud Run · servir un score et sa version"]
         api --> serviceHealth["Mesurer le temps de réponse et les erreurs"]
@@ -20,7 +20,7 @@ flowchart TB
     ci -->|"Après les tests"| image
     store -->|"Modèle et liste des variables"| image
 
-    subgraph replay["3. Rejeu et suivi · à construire"]
+    subgraph replay["3. Rejeu et suivi · en place"]
         day["Lire les paiements dans l’ordre"] --> features["Calculer les variables avec le passé"]
         day --> labels["Libérer les confirmations après 7 jours"]
         labels --> features
@@ -37,7 +37,7 @@ flowchart TB
     features -.->|"Exemple pour tester l’API"| api
     journal -->|"Archiver le rejeu"| store
 
-    subgraph learning["4. Réentraînement · à construire"]
+    subgraph learning["4. Réentraînement · en place"]
         policy{"Faut-il entraîner un candidat ?"}
         policy -->|"Modèle fixe ou aucun déclenchement"| keep["Continuer avec le modèle actif"]
         policy -->|"Échéance ou alerte"| train["Entraîner une forêt sur les données confirmées"]
@@ -54,7 +54,7 @@ flowchart TB
 
 ## Ce qui relie les étapes
 
-1. Une version qu’on peut retrouver. Sur `main`, GitHub Actions lance les tests, récupère les fichiers avec DVC et conserve les résultats sur GCS. Pour le déploiement, on reprendra le modèle évalué. Chaque image portera sa version pour pouvoir restaurer la précédente.
-2. Le même calcul en local et dans le cloud. L’API recevra les variables déjà calculées pour un paiement. Elle renverra un score et la version du modèle. On vérifiera que l’API et le code local donnent le même score sur le même exemple. Pour le rejeu des dix semaines, chaque stratégie utilisera ce calcul en local sur CPU et conservera ses propres versions et son journal.
-3. Deux moments pour mesurer. Le soir même, on connaît les scores et les 100 alertes choisies. Sept jours plus tard, les confirmations permettent de mesurer combien de fraudes on a retrouvées. Pour vérifier la chaîne, on rejouera d’abord le test du séminaire. On doit retrouver 912 fraudes dans 1 400 alertes.
-4. Une décision avant chaque remplacement. On comparera le candidat et le modèle actif sur les mêmes sept jours déjà confirmés, gardés à part de l’entraînement. On enregistrera la décision, le nombre de réentraînements et leur durée pour répondre à notre question finale. [Objectifs SMART](objectifs-smart.md)
+1. Une version qu’on peut retrouver. Sur `main`, GitHub Actions lance les tests, récupère les fichiers avec DVC et conserve les résultats sur Google Cloud Storage (GCS). Pour le déploiement, on reprend le modèle évalué et chaque image porte sa propre version afin de pouvoir restaurer la précédente si besoin.
+2. Le même calcul en local et dans le cloud. L’API reçoit les variables déjà calculées pour un paiement et renvoie un score de risque ainsi que la version du modèle. On vérifie que l’API et le code local donnent exactement le même score sur un même paiement de référence. Pour le rejeu des dix semaines, chaque stratégie applique ce calcul en local sur CPU et conserve ses propres versions et son journal.
+3. Deux moments pour mesurer. Le soir même, on connaît les scores et les 100 alertes choisies. Sept jours plus tard, les confirmations arrivent et permettent de mesurer combien de fraudes on a retrouvées. Pour vérifier la chaîne avant la période finale, on rejoue d’abord la période de test connue, sur laquelle on retrouve les 912 fraudes dans 1 400 alertes.
+4. Une décision avant chaque remplacement. On compare le modèle candidat et le modèle actif sur les mêmes sept jours déjà confirmés, gardés à part de l’entraînement. On enregistre chaque décision, le nombre de réentraînements et leur durée pour répondre à notre question finale. [Objectifs SMART](objectifs-smart.md) · [Résultats finaux](resultats-finaux.md)
