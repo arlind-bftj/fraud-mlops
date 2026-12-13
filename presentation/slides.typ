@@ -19,22 +19,31 @@
   fill: white,
   foreground: context {
     let cur = counter(page).get().first()
-    let total = counter(page).final().first()
-    let ratio = cur / total
-    place(
-      bottom + left,
-      rect(width: 100%, height: 2.8pt, fill: track-gray, stroke: none),
-    )
-    place(
-      bottom + left,
-      rect(width: 100% * ratio, height: 2.8pt, fill: accent, stroke: none),
-    )
-    if cur > 1 {
+    let total = 8
+    if cur <= total {
+      let ratio = cur / total
+      place(
+        bottom + left,
+        rect(width: 100%, height: 2.8pt, fill: track-gray, stroke: none),
+      )
+      place(
+        bottom + left,
+        rect(width: 100% * ratio, height: 2.8pt, fill: accent, stroke: none),
+      )
+      if cur > 1 {
+        place(
+          bottom + right,
+          dx: -1.85cm,
+          dy: -0.42cm,
+          text(size: 10pt, fill: muted, weight: "regular")[#cur / #total],
+        )
+      }
+    } else {
       place(
         bottom + right,
         dx: -1.85cm,
         dy: -0.42cm,
-        text(size: 10pt, fill: muted, weight: "regular")[#cur / #total],
+        text(size: 10pt, fill: muted, weight: "regular")[Backup],
       )
     }
   },
@@ -587,3 +596,193 @@
     ]),
   ),
 )
+
+#pagebreak()
+
+// ---------------------------------------------------------------------------
+// Slide 9 · Backup (Simplified Architecture Flowchart matching docs/architecture.md)
+// ---------------------------------------------------------------------------
+#slide-title([BACKUP - ARCHITECTURE], [How the Full System Fits Together], gap: 0.3cm)
+
+#let zone(x, y, w, h, title, tag, accent-title: false) = {
+  place(top + left, dx: x, dy: y, rect(
+    width: w,
+    height: h,
+    fill: soft-bg,
+    radius: 4pt,
+    stroke: 0.7pt + line-gray,
+  ))
+  place(top + left, dx: x + 0.3cm, dy: y + 0.22cm, text(
+    size: 8.5pt,
+    weight: "semibold",
+    fill: if accent-title { accent } else { heading-gray },
+    tracking: 0.06em,
+  )[#title])
+  place(top + left, dx: x + w - 1.9cm, dy: y + 0.23cm, box(
+    width: 1.6cm,
+    align(right, text(size: 8pt, weight: "medium", fill: if accent-title { accent } else { muted })[#tag]),
+  ))
+}
+
+#let node(x, y, w, h, title, sub, top-bar: none, bg: white, border: line-gray) = {
+  let stroke-val = if top-bar != none {
+    (top: 2pt + top-bar, rest: 0.7pt + border)
+  } else {
+    0.7pt + border
+  }
+  place(top + left, dx: x, dy: y, rect(
+    width: w,
+    height: h,
+    fill: bg,
+    radius: 3pt,
+    stroke: stroke-val,
+    inset: (x: 4pt, y: 4pt),
+    align(center + horizon, stack(
+      dir: ttb,
+      spacing: 0.14cm,
+      text(size: 9.2pt, weight: "semibold", fill: ink)[#title],
+      text(size: 8pt, fill: muted)[#sub],
+    )),
+  ))
+}
+
+#let arrow-r(x1, x2, y, col: muted) = {
+  place(top + left, line(start: (x1, y), end: (x2 - 0.12cm, y), stroke: 0.9pt + col))
+  place(top + left, polygon(fill: col, (x2, y), (x2 - 0.15cm, y - 0.09cm), (x2 - 0.15cm, y + 0.09cm)))
+}
+
+#let arrow-lr(x1, x2, y, col: muted) = {
+  place(top + left, line(start: (x1 + 0.12cm, y), end: (x2 - 0.12cm, y), stroke: 0.9pt + col))
+  place(top + left, polygon(fill: col, (x1, y), (x1 + 0.15cm, y - 0.09cm), (x1 + 0.15cm, y + 0.09cm)))
+  place(top + left, polygon(fill: col, (x2, y), (x2 - 0.15cm, y - 0.09cm), (x2 - 0.15cm, y + 0.09cm)))
+}
+
+#let arrow-u(x, y1, y2, col: muted) = {
+  place(top + left, line(start: (x, y1), end: (x, y2 + 0.12cm), stroke: 0.9pt + col))
+  place(top + left, polygon(fill: col, (x, y2), (x - 0.09cm, y2 + 0.15cm), (x + 0.09cm, y2 + 0.15cm)))
+}
+
+#let arrow-d(x, y1, y2, col: muted) = {
+  place(top + left, line(start: (x, y1), end: (x, y2 - 0.12cm), stroke: 0.9pt + col))
+  place(top + left, polygon(fill: col, (x, y2), (x - 0.09cm, y2 - 0.15cm), (x + 0.09cm, y2 - 0.15cm)))
+}
+
+#let arrow-ud(x, y1, y2, col: muted) = {
+  place(top + left, line(start: (x, y1 + 0.12cm), end: (x, y2 - 0.12cm), stroke: 0.9pt + col))
+  place(top + left, polygon(fill: col, (x, y1), (x - 0.09cm, y1 + 0.15cm), (x + 0.09cm, y1 + 0.15cm)))
+  place(top + left, polygon(fill: col, (x, y2), (x - 0.09cm, y2 - 0.15cm), (x + 0.09cm, y2 - 0.15cm)))
+}
+
+#v(1fr)
+#box(width: 21.7cm, height: 9.35cm)[
+  // -------------------------------------------------------------------------
+  // 1. All four subgraph zone backgrounds first (clean z-order)
+  // -------------------------------------------------------------------------
+  #zone(0cm, 0cm, 10.65cm, 3.15cm, [1. TRAIN & STORE], [Seminar])
+  #zone(11.45cm, 0cm, 10.25cm, 3.15cm, [2. SERVE API], [Iter. 2], accent-title: true)
+  #zone(0cm, 4.3cm, 11.35cm, 5.05cm, [3. DAILY REPLAY], [Iter. 3], accent-title: true)
+  #zone(12.1cm, 4.3cm, 9.6cm, 5.05cm, [4. RETRAIN LOOP], [Iter. 3], accent-title: true)
+
+  // -------------------------------------------------------------------------
+  // 2. Nodes and internal arrows inside Zone 1 (Train & Store)
+  // -------------------------------------------------------------------------
+  #node(0.3cm, 0.85cm, 2.85cm, 1.9cm, [GitHub & CI], [139 tests - OIDC])
+  #arrow-r(3.15cm, 3.7cm, 1.8cm)
+  #node(3.7cm, 0.85cm, 2.95cm, 1.9cm, [DVC Pipeline], [Prep - Train - Eval])
+  #arrow-lr(6.65cm, 7.2cm, 1.8cm)
+  #node(7.2cm, 0.85cm, 3.15cm, 1.9cm, [Cloud Storage], [Data - Models - Logs], top-bar: ink)
+
+  // -------------------------------------------------------------------------
+  // 3. Nodes and internal arrows inside Zone 2 (Serve API)
+  // -------------------------------------------------------------------------
+  #node(11.75cm, 0.85cm, 2.95cm, 1.9cm, [BentoML + Docker], [Model + SHA-256])
+  #arrow-r(14.7cm, 15.2cm, 1.8cm)
+  #node(15.2cm, 0.85cm, 2.8cm, 1.9cm, [Artifact Registry], [Versioned image])
+  #arrow-r(18.0cm, 18.5cm, 1.8cm)
+  #node(18.5cm, 0.85cm, 2.9cm, 1.9cm, [Cloud Run API], [POST /score], top-bar: accent)
+
+  // -------------------------------------------------------------------------
+  // 4. Nodes and internal arrows inside Zone 3 (Daily Replay)
+  // -------------------------------------------------------------------------
+  #node(0.3cm, 5.1cm, 2.85cm, 1.75cm, [Daily Payments], [Chronological])
+  #arrow-r(3.15cm, 3.65cm, 5.98cm)
+  #node(3.65cm, 5.1cm, 2.95cm, 1.75cm, [Past Features], [Client & reader])
+  #arrow-r(6.6cm, 7.1cm, 5.98cm)
+  #node(7.1cm, 5.1cm, 3.95cm, 1.75cm, [Active Model Score], [100 alerts - Recall\@100], top-bar: accent)
+
+  #node(3.65cm, 7.55cm, 2.95cm, 1.45cm, [Labels at #emph[t] - 7], [7-day delay], bg: wait-bg, border: accent)
+  #place(top + left, line(start: (1.72cm, 6.85cm), end: (1.72cm, 8.28cm), stroke: 0.9pt + muted))
+  #arrow-r(1.72cm, 3.65cm, 8.28cm)
+  #place(top + left, dx: 1.9cm, dy: 7.88cm, text(size: 8pt, fill: muted)[+7 days])
+  #arrow-u(5.12cm, 7.55cm, 6.85cm, col: accent)
+  #place(top + left, dx: 5.25cm, dy: 7.05cm, text(size: 7.5pt, fill: accent)[Counters])
+  #place(top + left, line(start: (6.6cm, 8.28cm), end: (7.75cm, 8.28cm), stroke: 0.9pt + muted))
+  #arrow-u(7.75cm, 8.28cm, 6.85cm)
+
+  // -------------------------------------------------------------------------
+  // 5. Nodes and internal arrows inside Zone 4 (Retrain Loop)
+  // -------------------------------------------------------------------------
+  #node(12.4cm, 5.1cm, 2.65cm, 1.75cm, [Trigger?], [Weekly or Alert])
+  #arrow-r(15.05cm, 15.45cm, 5.98cm)
+  #node(15.45cm, 5.1cm, 2.65cm, 1.75cm, [Train 28d], [Confirmed days])
+  #arrow-r(18.1cm, 18.5cm, 5.98cm)
+  #node(18.5cm, 5.1cm, 2.9cm, 1.75cm, [7-Day Gate], [New $gt.eq$ Active?], top-bar: accent)
+
+  #arrow-d(20.15cm, 6.85cm, 7.55cm)
+  #place(top + left, dx: 20.3cm, dy: 7.04cm, text(size: 7.8pt, fill: muted)[No])
+  #node(18.5cm, 7.55cm, 2.9cm, 1.45cm, [Keep Active], [No swap])
+
+  #place(top + left, line(start: (19.05cm, 6.85cm), end: (19.05cm, 7.26cm), stroke: 0.9pt + accent))
+  #place(top + left, line(start: (19.05cm, 7.26cm), end: (15.1cm, 7.26cm), stroke: 0.9pt + accent))
+  #arrow-d(15.1cm, 7.26cm, 7.55cm, col: accent)
+  #place(top + left, dx: 16.95cm, dy: 6.95cm, text(size: 7.8pt, weight: "semibold", fill: accent)[Yes])
+  #node(12.4cm, 7.55cm, 5.4cm, 1.45cm, [Activate New Model], [Tag `final-replay-v1` - 7d pause], top-bar: accent)
+
+  // -------------------------------------------------------------------------
+  // 6. All cross-zone connectors drawn LAST (cleanly on top of zone edges)
+  // -------------------------------------------------------------------------
+  // Zone 1 (GCS) -> Zone 2 (BentoML + Docker)
+  #arrow-r(10.35cm, 11.75cm, 1.8cm)
+  #place(top + left, dx: 10.45cm, dy: 1.38cm, box(width: 1.2cm, align(center, text(size: 7.8pt, fill: muted)[Model])))
+
+  // Zone 1 (GCS) <-> Zone 3 (Replay)
+  #arrow-ud(8.75cm, 2.75cm, 4.3cm)
+  #place(top + left, dx: 5.15cm, dy: 3.52cm, box(width: 3.45cm, align(right, text(
+    size: 8pt,
+    fill: muted,
+  )[Payments, model & logs])))
+
+  // Dashed link: Shared scoring code between Zone 3 and Zone 2
+  #place(top + left, line(start: (10.55cm, 4.18cm), end: (10.55cm, 3.72cm), stroke: (
+    paint: muted,
+    thickness: 0.8pt,
+    dash: "dashed",
+  )))
+  #place(top + left, line(start: (10.55cm, 3.72cm), end: (13.22cm, 3.72cm), stroke: (
+    paint: muted,
+    thickness: 0.8pt,
+    dash: "dashed",
+  )))
+  #place(top + left, line(start: (13.22cm, 3.72cm), end: (13.22cm, 2.88cm), stroke: (
+    paint: muted,
+    thickness: 0.8pt,
+    dash: "dashed",
+  )))
+  #place(top + left, polygon(fill: muted, (13.22cm, 2.75cm), (13.13cm, 2.9cm), (13.31cm, 2.9cm)))
+  #place(top + left, polygon(fill: muted, (10.55cm, 4.3cm), (10.46cm, 4.15cm), (10.64cm, 4.15cm)))
+  #place(top + left, dx: 13.42cm, dy: 3.52cm, text(size: 8pt, fill: muted)[Same scoring code])
+
+  // Zone 3 (Active Model Score) -> Zone 4 (Trigger?)
+  #arrow-r(11.05cm, 12.4cm, 5.98cm)
+  #place(top + left, dx: 11.15cm, dy: 5.54cm, box(width: 1.15cm, align(center, text(size: 7.8pt, fill: muted)[Recall])))
+
+  // Zone 4 (Activate New Model) -> Zone 3 (Active Model Score)
+  #place(top + left, line(start: (12.4cm, 8.28cm), end: (9.15cm, 8.28cm), stroke: 1.0pt + accent))
+  #arrow-u(9.15cm, 8.28cm, 6.85cm, col: accent)
+  #place(top + left, dx: 8.6cm, dy: 8.44cm, box(width: 2.65cm, align(center, text(
+    size: 7.8pt,
+    weight: "medium",
+    fill: accent,
+  )[New active model])))
+]
+#v(1.1fr)
