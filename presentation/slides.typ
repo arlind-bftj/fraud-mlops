@@ -19,31 +19,22 @@
   fill: white,
   foreground: context {
     let cur = counter(page).get().first()
-    let total = 8
-    if cur <= total {
-      let ratio = cur / total
-      place(
-        bottom + left,
-        rect(width: 100%, height: 2.8pt, fill: track-gray, stroke: none),
-      )
-      place(
-        bottom + left,
-        rect(width: 100% * ratio, height: 2.8pt, fill: accent, stroke: none),
-      )
-      if cur > 1 {
-        place(
-          bottom + right,
-          dx: -1.85cm,
-          dy: -0.42cm,
-          text(size: 10pt, fill: muted, weight: "regular")[#cur / #total],
-        )
-      }
-    } else {
+    let total = counter(page).final().first()
+    let ratio = cur / total
+    place(
+      bottom + left,
+      rect(width: 100%, height: 2.8pt, fill: track-gray, stroke: none),
+    )
+    place(
+      bottom + left,
+      rect(width: 100% * ratio, height: 2.8pt, fill: accent, stroke: none),
+    )
+    if cur > 1 {
       place(
         bottom + right,
         dx: -1.85cm,
         dy: -0.42cm,
-        text(size: 10pt, fill: muted, weight: "regular")[Backup],
+        text(size: 10pt, fill: muted, weight: "regular")[#cur / #total],
       )
     }
   },
@@ -530,79 +521,9 @@
 #pagebreak()
 
 // ---------------------------------------------------------------------------
-// Slide 8 · Verdict & Next Step (Airy SMART table + 2 clean bottom columns)
+// Slide 8 · Architecture (Simplified Architecture Flowchart matching docs/architecture.md)
 // ---------------------------------------------------------------------------
-#slide-title([07 - VERDICT & NEXT STEP], [All Targets Passed - Next Step: Test a Sudden Change], gap: 0.4cm)
-
-#let smart-cell(main, sub) = stack(
-  dir: ttb,
-  spacing: 0.14cm,
-  text(size: 13.5pt, fill: ink)[#main],
-  text(size: 11.5pt, fill: muted)[#sub],
-)
-
-#set text(size: 13.5pt)
-#table(
-  columns: (1.08fr, 1.55fr, 1.62fr, 0.48fr),
-  align: (left, left, left, right),
-  inset: (x: 10pt, y: 10pt),
-  stroke: (x, y) => if y == 0 {
-    (bottom: 1pt + heading-gray)
-  } else {
-    (bottom: 0.5pt + line-gray)
-  },
-  table.header(
-    [#text(weight: "semibold", fill: heading-gray)[SMART Goal]],
-    [#text(weight: "semibold", fill: heading-gray)[Target]],
-    [#text(weight: "semibold", fill: heading-gray)[Measured Result]],
-    [#text(weight: "semibold", fill: heading-gray)[Verdict]],
-  ),
-  [1\. Baseline],
-  smart-cell([24 repeatable runs #v(0.2cm)], [$lt.eq$ 0.001 gap across runs]),
-  smart-cell([74.8% Recall\@100 #v(0.2cm)], [$lt.eq$ 0.001 gap across runs]),
-  [#text(weight: "semibold", fill: accent)[PASS]],
-
-  [2\. Cloud Run API],
-  smart-cell([p95 < 500 ms #v(0.2cm)], [error rate < 1%]),
-  smart-cell([259.6 ms p95 #v(0.2cm)], [0.10% error rate]),
-  [#text(weight: "semibold", fill: accent)[PASS]],
-
-  [3\. Alert vs. Weekly],
-  smart-cell([$gt.eq$ 95% of Weekly recall #v(0.2cm)], [−50% retrain tries]),
-  smart-cell([99.8% of Weekly recall #v(0.2cm)], [0 vs. 10 retrains]),
-  [#text(weight: "semibold", fill: accent)[PASS]],
-)
-
-#v(0.3cm)
-
-#grid(
-  columns: (1fr, 1fr),
-  gutter: 1.8cm,
-  align: top,
-  stack(
-    dir: ttb,
-    spacing: 0.4cm,
-    text(size: 10pt, weight: "semibold", fill: accent, tracking: 0.08em)[LIMIT],
-    par(leading: 0.56em, text(size: 13.5pt, fill: ink)[
-      These 10 simulated weeks had no sudden change in fraud, so alerts stayed silent.
-    ]),
-  ),
-  stack(
-    dir: ttb,
-    spacing: 0.4cm,
-    text(size: 10pt, weight: "semibold", fill: accent, tracking: 0.08em)[NEXT STEP],
-    par(leading: 0.56em, text(size: 13.5pt, fill: ink)[
-      Inject a sudden new fraud pattern to test how fast the alert reacts.
-    ]),
-  ),
-)
-
-#pagebreak()
-
-// ---------------------------------------------------------------------------
-// Slide 9 · Backup (Simplified Architecture Flowchart matching docs/architecture.md)
-// ---------------------------------------------------------------------------
-#slide-title([BACKUP - ARCHITECTURE], [How the Full System Fits Together], gap: 0.3cm)
+#slide-title([07 - ARCHITECTURE], [How the Full System Fits Together], gap: 0.3cm)
 
 #let zone(x, y, w, h, title, tag, accent-title: false) = {
   place(top + left, dx: x, dy: y, rect(
@@ -786,3 +707,73 @@
   )[New active model])))
 ]
 #v(1.1fr)
+
+#pagebreak()
+
+// ---------------------------------------------------------------------------
+// Slide 9 · Verdict & Next Step (Airy SMART table + 2 clean bottom columns)
+// ---------------------------------------------------------------------------
+#slide-title([08 - VERDICT & NEXT STEP], [All Targets Passed - Next Step: Test a Sudden Change], gap: 0.4cm)
+
+#let smart-cell(main, sub) = stack(
+  dir: ttb,
+  spacing: 0.14cm,
+  text(size: 13.5pt, fill: ink)[#main],
+  text(size: 11.5pt, fill: muted)[#sub],
+)
+
+#set text(size: 13.5pt)
+#table(
+  columns: (1.08fr, 1.55fr, 1.62fr, 0.48fr),
+  align: (left, left, left, right),
+  inset: (x: 10pt, y: 10pt),
+  stroke: (x, y) => if y == 0 {
+    (bottom: 1pt + heading-gray)
+  } else {
+    (bottom: 0.5pt + line-gray)
+  },
+  table.header(
+    [#text(weight: "semibold", fill: heading-gray)[SMART Goal]],
+    [#text(weight: "semibold", fill: heading-gray)[Target]],
+    [#text(weight: "semibold", fill: heading-gray)[Measured Result]],
+    [#text(weight: "semibold", fill: heading-gray)[Verdict]],
+  ),
+  [1\. Baseline],
+  smart-cell([24 repeatable runs #v(0.2cm)], [$lt.eq$ 0.001 gap across runs]),
+  smart-cell([74.8% Recall\@100 #v(0.2cm)], [$lt.eq$ 0.001 gap across runs]),
+  [#text(weight: "semibold", fill: accent)[PASS]],
+
+  [2\. Cloud Run API],
+  smart-cell([p95 < 500 ms #v(0.2cm)], [error rate < 1%]),
+  smart-cell([259.6 ms p95 #v(0.2cm)], [0.10% error rate]),
+  [#text(weight: "semibold", fill: accent)[PASS]],
+
+  [3\. Alert vs. Weekly],
+  smart-cell([$gt.eq$ 95% of Weekly recall #v(0.2cm)], [−50% retrain tries]),
+  smart-cell([99.8% of Weekly recall #v(0.2cm)], [0 vs. 10 retrains]),
+  [#text(weight: "semibold", fill: accent)[PASS]],
+)
+
+#v(0.3cm)
+
+#grid(
+  columns: (1fr, 1fr),
+  gutter: 1.8cm,
+  align: top,
+  stack(
+    dir: ttb,
+    spacing: 0.4cm,
+    text(size: 10pt, weight: "semibold", fill: accent, tracking: 0.08em)[LIMIT],
+    par(leading: 0.56em, text(size: 13.5pt, fill: ink)[
+      These 10 simulated weeks had no sudden change in fraud, so alerts stayed silent.
+    ]),
+  ),
+  stack(
+    dir: ttb,
+    spacing: 0.4cm,
+    text(size: 10pt, weight: "semibold", fill: accent, tracking: 0.08em)[NEXT STEP],
+    par(leading: 0.56em, text(size: 13.5pt, fill: ink)[
+      Inject a sudden new fraud pattern to test how fast the alert reacts.
+    ]),
+  ),
+)
