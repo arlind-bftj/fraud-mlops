@@ -793,7 +793,7 @@
 ]
 #v(0.45cm)
 #text(size: 16.5pt, fill: muted)[
-  We are happy to discuss the results, the 7-day delay, or the architecture.
+  We would be happy to discuss with you!
 ]
 #v(1.45cm)
 #line(length: 100%, stroke: 0.5pt + line-gray)
