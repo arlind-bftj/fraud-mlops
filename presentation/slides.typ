@@ -346,7 +346,6 @@
       width: 100%,
       fill: soft-bg,
       inset: (left: 16pt, right: 14pt, top: 14pt, bottom: 14pt),
-      stroke: (left: 2pt + accent),
       [
         #text(size: 9.5pt, fill: muted, tracking: 0.08em)[LOCKED VERSION]
         #v(0.1cm)
@@ -355,9 +354,9 @@
         #v(0.45cm)
         #text(size: 9.5pt, fill: muted, tracking: 0.08em)[10 UNSEEN WEEKS]
         #v(0.1cm)
-        #text(size: 14pt, weight: "semibold", fill: ink)[17 July – 24 Sept 2018]
+        #text(size: 14pt, weight: "semibold", fill: ink)[17 July - 24 Sept 2018]
         #v(0.06cm)
-        #text(size: 12pt, fill: muted)[670,832 payments · 5,927 frauds]
+        #text(size: 12pt, fill: muted)[670,832 payments - 5,927 frauds]
 
         #v(0.45cm)
         #text(size: 9.5pt, fill: muted, tracking: 0.08em)[ALERT LIMIT]
@@ -369,7 +368,7 @@
         #v(0.45cm)
         #text(size: 9.5pt, fill: muted, tracking: 0.08em)[PAUSE & CHECK]
         #v(0.1cm)
-        #text(size: 14pt, weight: "semibold", fill: ink)[7d wait · Keep $gt.eq$ active]
+        #text(size: 14pt, weight: "semibold", fill: ink)[7d wait - Keep $gt.eq$ active]
       ],
     )
   ],
@@ -611,7 +610,7 @@
   #arrow-r(3.15cm, 3.7cm, 1.8cm)
   #node(3.7cm, 0.85cm, 2.95cm, 1.9cm, [DVC Pipeline], [Prep - Train - Eval])
   #arrow-lr(6.65cm, 7.2cm, 1.8cm)
-  #node(7.2cm, 0.85cm, 3.15cm, 1.9cm, [Cloud Storage], [Data - Models - Logs], top-bar: ink)
+  #node(7.2cm, 0.85cm, 3.15cm, 1.9cm, [Cloud Storage], [Data - Models - Logs])
 
   // -------------------------------------------------------------------------
   // 3. Nodes and internal arrows inside Zone 2 (Serve API)
@@ -620,7 +619,7 @@
   #arrow-r(14.7cm, 15.2cm, 1.8cm)
   #node(15.2cm, 0.85cm, 2.8cm, 1.9cm, [Artifact Registry], [Versioned image])
   #arrow-r(18.0cm, 18.5cm, 1.8cm)
-  #node(18.5cm, 0.85cm, 2.9cm, 1.9cm, [Cloud Run API], [POST /score], top-bar: accent)
+  #node(18.5cm, 0.85cm, 2.9cm, 1.9cm, [Cloud Run API], [POST /score])
 
   // -------------------------------------------------------------------------
   // 4. Nodes and internal arrows inside Zone 3 (Daily Replay)
@@ -629,7 +628,7 @@
   #arrow-r(3.15cm, 3.65cm, 5.98cm)
   #node(3.65cm, 5.1cm, 2.95cm, 1.75cm, [Past Features], [Client & reader])
   #arrow-r(6.6cm, 7.1cm, 5.98cm)
-  #node(7.1cm, 5.1cm, 3.95cm, 1.75cm, [Active Model Score], [100 alerts - Recall\@100], top-bar: accent)
+  #node(7.1cm, 5.1cm, 3.95cm, 1.75cm, [Active Model Score], [100 alerts - Recall\@100])
 
   #node(3.65cm, 7.55cm, 2.95cm, 1.45cm, [Labels at #emph[t] - 7], [7-day delay], bg: wait-bg, border: accent)
   #place(top + left, line(start: (1.72cm, 6.85cm), end: (1.72cm, 8.28cm), stroke: 0.9pt + muted))
@@ -647,7 +646,7 @@
   #arrow-r(15.05cm, 15.45cm, 5.98cm)
   #node(15.45cm, 5.1cm, 2.65cm, 1.75cm, [Train 28d], [Confirmed days])
   #arrow-r(18.1cm, 18.5cm, 5.98cm)
-  #node(18.5cm, 5.1cm, 2.9cm, 1.75cm, [7-Day Gate], [New $gt.eq$ Active?], top-bar: accent)
+  #node(18.5cm, 5.1cm, 2.9cm, 1.75cm, [7-Day Gate], [New $gt.eq$ Active?])
 
   #arrow-d(20.15cm, 6.85cm, 7.55cm)
   #place(top + left, dx: 20.3cm, dy: 7.04cm, text(size: 7.8pt, fill: muted)[No])
@@ -657,7 +656,7 @@
   #place(top + left, line(start: (19.05cm, 7.26cm), end: (15.1cm, 7.26cm), stroke: 0.9pt + accent))
   #arrow-d(15.1cm, 7.26cm, 7.55cm, col: accent)
   #place(top + left, dx: 16.95cm, dy: 6.95cm, text(size: 7.8pt, weight: "semibold", fill: accent)[Yes])
-  #node(12.4cm, 7.55cm, 5.4cm, 1.45cm, [Activate New Model], [Tag `final-replay-v1` - 7d pause], top-bar: accent)
+  #node(12.4cm, 7.55cm, 5.4cm, 1.45cm, [Activate New Model], [Tag `final-replay-v1` - 7d pause])
 
   // -------------------------------------------------------------------------
   // 6. All cross-zone connectors drawn LAST (cleanly on top of zone edges)
