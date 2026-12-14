@@ -777,3 +777,32 @@
     ]),
   ),
 )
+
+#pagebreak()
+
+// ---------------------------------------------------------------------------
+// Slide 10 · Questions
+// ---------------------------------------------------------------------------
+#v(1fr)
+#text(size: 9.5pt, fill: accent, tracking: 0.08em, weight: "medium")[
+  THANK YOU
+]
+#v(0.45cm)
+#text(size: 29pt, weight: "semibold", fill: ink)[
+  Questions?
+]
+#v(0.45cm)
+#text(size: 16.5pt, fill: muted)[
+  We are happy to discuss the results, the 7-day delay, or the architecture.
+]
+#v(1.45cm)
+#line(length: 100%, stroke: 0.5pt + line-gray)
+#v(0.45cm)
+#text(size: 14pt, fill: ink)[
+  Némo Mantero - Arlind Baftiju - Sherazade Ligali - Nicolas Rivier
+]
+#v(0.16cm)
+#text(size: 13pt, fill: muted)[
+  MLOps Final Project - 14 December 2026
+]
+#v(1.1fr)
