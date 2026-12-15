@@ -48,7 +48,7 @@ Across 1,000 live calls, 95 percent answered under 260 milliseconds with one tim
 ---
 
 ## Slide 5 — Strict Rules Before Opening the 10 Final Weeks
-**Speaker:** Sherazade | **Duration:** 0:50 | **Cumulative:** 4:20
+**Speaker:** Nicolas | **Duration:** 0:50 | **Cumulative:** 4:20
 
 Thanks Arlind. Before opening the 10 unseen weeks, we froze all code and rules in GitHub under final-replay-v1.
 Locking everything upfront stops us from tuning rules after seeing the final test scores.
@@ -58,7 +58,7 @@ All three strategies replay the exact same 670,000 payments, and a second teamma
 ---
 
 ## Slide 6 — Stable 10 Weeks: Alert Matches Weekly (0 Retrains)
-**Speaker:** Sherazade | **Duration:** 0:55 | **Cumulative:** 5:15
+**Speaker:** Nicolas  | **Duration:** 0:55 | **Cumulative:** 5:15
 
 Here is what happened across those 10 unseen weeks from July to September.
 Look at the zoomed chart: all three lines stay between 72 and 78 percent and never hit the red dashed alert limit at about 71 percent.
@@ -68,7 +68,7 @@ Weekly trained 10 models in nearly 6 minutes while Alert ran zero retrains, and 
 ---
 
 ## Slide 7 — Why Weekly Retraining Added Only 11 Frauds
-**Speaker:** Nicolas | **Duration:** 1:00 | **Cumulative:** 6:15
+**Speaker:**  | **Duration:** 1:00 | **Cumulative:** 6:15
 
 Thanks Sherazade. Out of almost 6,000 frauds, weekly retraining added only 11 frauds, under 0.2 points of recall, giving three key lessons.
 First, daily card-reader updates at t minus 7 already handle routine fraud shifts without retraining.
@@ -79,7 +79,7 @@ Third, zero triggers proves no false alarms in calm weeks, not fast reaction to 
 ---
 
 ## Slide 8 — All Targets Passed — Next Step: Test a Sudden Change
-**Speaker:** Nicolas | **Duration:** 1:00 | **Cumulative:** 7:15
+**Speaker:** Sherazade | **Duration:** 1:00 | **Cumulative:** 7:15
 
 To wrap up, we passed all three SMART goals, even after making our targets stricter after the November seminar.
 Our baseline is repeatable, our Cloud Run API answers fast with 0.1 percent errors, and Alert keeps 99.8 percent of Weekly with zero retrains.
