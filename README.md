@@ -66,9 +66,13 @@ Les détails du projet sont répartis dans le dossier `docs/` :
 - [Résultats finaux](docs/resultats-finaux.md) : tableau complet des métriques par stratégie et procédure pour recalculer le bilan depuis les artefacts.
 - [Sources et références](docs/sources.md) : articles scientifiques et ressources techniques utilisés pour concevoir la méthode.
 
-## Reproduire en local
+## Reproduire en local (sans accès Google Cloud)
 
-Depuis la racine du dépôt, avec Python 3.14 installé, on crée l'environnement virtuel une seule fois.
+Le code du projet est disponible sur [https://github.com/arlind-bftj/fraud-mlops](https://github.com/arlind-bftj/fraud-mlops) et le protocole final figé correspond au tag `final-replay-v1`.
+
+### Installation avec Python 3.14
+
+Le fichier `pyproject.toml` impose Python 3.14 (`>=3.14,<3.15`) afin de garantir les mêmes versions de bibliothèques que dans `requirements-freeze.txt`. Depuis la racine du dépôt, on crée l'environnement virtuel une seule fois.
 
 ```bash
 python3.14 -m venv .venv
@@ -77,14 +81,31 @@ python -m pip install -r requirements-freeze.txt
 python -m pip install --no-build-isolation --no-deps -e .
 ```
 
-Sous Windows, on active l'environnement avec `.venv\Scripts\Activate.ps1` dans PowerShell. À chaque nouvelle session, on réactive l'environnement, puis on peut lancer la suite de tests (139 tests unitaires et d'intégration) et reproduire la pipeline de baseline.
+Sous Windows, on active l'environnement avec `.venv\Scripts\Activate.ps1` dans PowerShell. Si Python 3.14 n'est pas installé sur la machine (par exemple un poste en Python 3.11, 3.12 ou 3.13), le `Dockerfile` du dépôt sert uniquement à empaqueter l'API Cloud Run avec `models/baseline.joblib`, mais on peut exécuter la suite de tests directement via l'image officielle `python:3.14-slim` :
+
+```bash
+docker run --rm -v "$PWD:/app" -w /app python:3.14-slim sh -c \
+  "pip install -q -r requirements-freeze.txt && pip install -q --no-build-isolation --no-deps -e . && python -m unittest discover -s tests -v"
+```
+
+### Tests, baseline et rejeu 100 % sans identifiants GCP
+
+À chaque nouvelle session, on réactive l'environnement virtuel, puis on peut lancer les 139 tests unitaires et d'intégration ainsi que la pipeline complète de baseline sans aucun accès Google Cloud (`dvc repro` n'interroge pas le bucket GCS distant) :
 
 ```bash
 python -m unittest discover -s tests -v
 dvc repro
 ```
 
-Le premier lancement complet de `dvc repro` télécharge les 107 jours de la baseline. Pour ajuster un paramètre et relancer l'expérience, on modifie `params.yaml` avant de réexécuter `dvc repro`. Les modèles générés sont placés dans `models/` et les résultats dans `results/`.
+Sur un clone vierge avant `dvc repro`, la suite passe sans accès GCP (139 tests exécutés, dont 7 tests liés à l'artefact archivé ignorés automatiquement). Le premier lancement complet de `dvc repro` télécharge directement les 107 jours de la baseline (1er avril au 16 juillet 2018) depuis le dépôt public GitHub du *Fraud Detection Handbook*, prépare les variables, entraîne les 24 variantes et évalue la forêt retenue (912 fraudes détectées sur 1 220, Recall@100 de 74,75 %). Comme `models/baseline.joblib` enregistre aussi les durées d'entraînement locales (`training_seconds`), un modèle réentraîné localement produit les mêmes scores mais une empreinte SHA-256 différente de celle archivée sur GCS (`cd962613...`). Pour vérifier la parité du rejeu jour par jour en local sans GCS après `dvc repro`, on utilise donc :
+
+```bash
+python -m fraud_detection.verify_replay
+```
+
+La commande `python -m fraud_detection.final_replay` (tag `final-replay-v1`) vérifie quant à elle l'empreinte SHA-256 exacte du modèle archivé (`cd962613...`, récupéré via `dvc pull` avec accès GCS).
+
+### Optionnel : récupérer les artefacts archivés sur Google Cloud Storage
 
 Pour récupérer directement les données et modèles déjà produits sur un poste autorisé, on copie `.env.example` vers `.env`, puis on charge les variables avec `source .env`. On s'authentifie ensuite avec `gcloud auth application-default login`, on définit le projet de quota via `gcloud auth application-default set-quota-project "$GCP_PROJECT_ID"`, et on lance `dvc pull`.
 

@@ -1,0 +1,496 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.0cm,bottom=2.0cm,left=2.0cm,right=2.0cm,headheight=19pt,headsep=10pt]{geometry}
+
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{B91C1C}
+\definecolor{ink}{HTML}{1E242B}
+\definecolor{muted}{HTML}{5A6573}
+\definecolor{rulegray}{HTML}{D6DCE5}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage[
+  colorlinks=true,
+  linkcolor=ink,
+  citecolor=ink,
+  urlcolor=accent,
+  plainpages=false,
+  pdfpagelabels=true,
+  pdftitle={Continuous Learning for Payment Fraud Detection},
+  pdfauthor={Nemo Mantero, Arlind Baftiju, Sherazade Ligali, Nicolas Rivier}
+]{hyperref}
+
+% Sober typography and vertical rhythm
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.8pt}
+\linespread{1.05}
+\setlength{\bibsep}{2.5pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist[itemize]{leftmargin=1.35em,itemsep=2pt,topsep=3pt,parsep=1pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt,parsep=1pt}
+
+% Section headings: clean typography with subtle red section numbers, no horizontal rules
+\makeatletter
+\renewcommand{\@pnumwidth}{2.4em}
+\renewcommand{\@seccntformat}[1]{\textcolor{accent}{\csname the#1\endcsname}\hspace{0.55em}}
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+    {-11pt \@plus -2pt \@minus -2pt}%
+    {4.5pt \@plus 1pt}%
+    {\normalfont\large\bfseries\color{ink}}%
+}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+    {-7.5pt \@plus -1.5pt \@minus -1pt}%
+    {3pt \@plus 0.5pt}%
+    {\normalfont\normalsize\bfseries\color{ink}}%
+}
+\makeatother
+
+% Captions
+\captionsetup{
+  font={small,color=muted},
+  labelfont={bf,color=ink},
+  skip=4pt,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{muted}Continuous Learning for Payment Fraud Detection}
+\fancyhead[R]{\footnotesize\color{muted}MachLeData, MSE}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+
+% Code listings for Appendix A (clean indented monospace, no box/frame)
+\lstset{
+  basicstyle=\ttfamily\scriptsize\color{ink},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=none,
+  xleftmargin=1.0em,
+  xrightmargin=0pt,
+  aboveskip=3.5pt,
+  belowskip=3.5pt,
+  showstringspaces=false
+}
+
+% Tighter float spacing
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE (unnumbered, outside 8-page limit)
+% ============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{2.2cm}
+
+  {\small\bfseries\color{accent}\MakeUppercase{MLOps Project Report, MachLeData (MSE)}}
+
+  \vspace{0.9cm}
+
+  {\Huge\bfseries\color{ink} Continuous Learning for Payment Fraud Detection\par}
+
+  \vspace{0.65cm}
+  {\large\color{muted}
+    Evaluating Active and Passive Retraining Strategies under a 7-Day Label Delay\par}
+
+  \vspace{1.2cm}
+  {\color{rulegray}\rule{\textwidth}{0.6pt}}
+  \vspace{1.0cm}
+
+  \begin{tabular}{@{}p{3.4cm}l@{}}
+    \textbf{Authors} & N{\'e}mo Mantero, Arlind Baftiju, Sherazade Ligali, Nicolas Rivier \\[6pt]
+    \textbf{Date} & December 2026 \\[6pt]
+    \textbf{Repository} & \url{https://github.com/arlind-bftj/fraud-mlops} \\[6pt]
+    \textbf{Frozen protocol tag} & \texttt{final-replay-v1} \\
+  \end{tabular}
+
+  \vfill
+
+  {\small\color{muted}
+    Master of Science in Engineering (MSE), Machine Learning Operations (MachLeData).\\
+    All experiments, tests, and archived replay results are reproducible from the repository above.}
+\end{titlepage}
+
+% ============================================================================
+% TABLE OF CONTENTS PAGE (Roman numbering, outside 8-page limit)
+% ============================================================================
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\renewcommand{\contentsname}{Table of Contents}
+{\setlength{\parskip}{2pt}\tableofcontents}
+
+\vfill
+{\small\color{muted}
+  \textbf{Note on page count:} In accordance with the course instructions, the main body starts on page~1 (Arabic numbering) and stays within the 8-page limit, excluding the title page, this table of contents, and Appendix~A.}
+
+% ============================================================================
+% MAIN BODY (Arabic numbering, strictly <= 8 pages)
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introduction}
+
+A fraud detection model gives a risk score to every card payment. Each day, the 100 most suspicious payments are sent to investigators. Once deployed, such a model keeps running, but customer habits and fraud techniques change over time. The model can then miss more and more frauds without raising any visible error.
+
+Our advanced topic is continuous learning, meaning how to keep a deployed model accurate when the data changes. Our research question is: can we detect almost as many frauds as a model retrained every week, while retraining it at least half as often? We study this question on simulated card payments and compare three strategies over 10 unseen weeks.
+
+The answer is yes. A strategy that retrains only when recall (the share of true frauds caught) drops keeps 99.8\% of the weekly recall with 0 retrainings instead of 10. Those 10 weeks were stable, however, so the alert never fired: weekly retraining added only 11 frauds out of 5,927. Section~\ref{sec:theory} presents the theory, Section~\ref{sec:usecase} the use case and protocol, Section~\ref{sec:impl} the implementation, and Section~\ref{sec:results} the results across our three iterations. Section~\ref{sec:discussion} reviews our SMART (Specific, Measurable, Achievable, Relevant, Time-bound) objectives and discusses what the results mean, and Section~\ref{sec:contrib} summarizes team contributions.
+
+\section{Advanced Topic: Continuous Learning}\label{sec:theory}
+
+\subsection{Why a Model Degrades: Dataset Shift}
+
+The data can be described by the joint distribution $P(X, y) = P(y \mid X)\,P(X)$, where $X$ denotes the payment features and $y$ the fraud label. A change can affect the inputs, the share of frauds, or the link between inputs and label \citep{morenotorres2012}:
+\begin{itemize}
+  \item \textbf{Covariate shift:} $P(X)$ changes while $P(y \mid X)$ stays the same (for example, more online payments at night). It can be detected without labels.
+  \item \textbf{Prior probability shift:} $P(y)$ changes while $P(X \mid y)$ stays the same (for example, the fraud rate rises from 0.5\% to 2\%). It can be partly detected without labels.
+  \item \textbf{Concept shift:} $P(y \mid X)$ changes. The same input now has another correct label, for example when fraudsters imitate normal amounts. It cannot be detected without labels.
+\end{itemize}
+
+When only the inputs change, the drift is called virtual. When $P(y \mid X)$ changes, it is called real drift \citep{gama2014}, as reviewed by \citet{lu2019}. In both cases, the key practical question is how much the drift lowers the performance of the model (Figure~\ref{fig:shifts}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/fig1_shifts.png}
+  \caption{The three types of dataset shift (illustration with synthetic points). Only concept shift makes the learned boundary wrong for the same inputs, producing misclassified frauds (red crosses).}
+  \label{fig:shifts}
+\end{figure}
+
+\subsection{Continuous Learning as an Adaptation Loop}
+
+Continuous training retrains the model on new data, either on a schedule or after a monitoring alert, and always evaluates the candidate before putting it in service \citep{kreuzberger2023}. \citet{gama2014} describe an adaptive system with four modules: a memory that decides which data to keep and which to forget, a change detector, a learning module that updates the model, and a loss estimation module that tracks performance and drives the other modules. In our system, the memory is the window of 28 confirmed days, the detector is the alert rule, the learning module trains a candidate random forest, and loss estimation is the recall measured once labels arrive.
+
+This setting differs from continual learning in deep learning, where a neural network learns a sequence of distinct tasks without forgetting earlier tasks (catastrophic forgetting). In our case, the task stays the same and only the data distribution may change.
+
+\subsection{Active and Passive Strategies}
+
+\citet{ditzler2015} distinguish two families of strategies. An \textbf{active} strategy relies on a detector and updates the model only when drift is signalled. It avoids useless updates and indicates when a change happened, but it can miss gradual drift or raise false alarms. A \textbf{passive} strategy updates the model on every new batch or on a fixed schedule. It requires no detector and handles gradual or recurring drift well, but it pays the cost of retraining even when nothing changed. Our weekly retraining is therefore passive, and our retraining triggered by a drop in recall is active.
+
+\subsection{Drift Detectors and Update Techniques}
+
+\citet{lu2019} group drift detectors into three families. Error-based detectors (such as the Drift Detection Method, DDM, or Adaptive Windowing, ADWIN) follow the error rate of the model. They measure performance directly but require true labels, which may arrive late. Distribution-based detectors compare recent inputs or scores against a reference window without labels. They give early warnings but are blind to real drift when $P(X)$ stays stable. Multiple hypothesis tests combine several checks to limit false alarms, at the cost of added delay and complexity. Our alert rule is error-based with a 7-day label delay, while our daily score monitoring is a simple distribution-based check.
+
+Once drift is detected, a model can be updated in four ways: retraining on a sliding window of recent data, weighting or forgetting old examples, incrementally updating affected model parts (for example, adaptive decision trees), or keeping a weighted ensemble of past models. We use full retraining on a sliding window of confirmed data because it is simple and works with any model family.
+
+\section{Use Case: Card Fraud Detection}\label{sec:usecase}
+
+\subsection{Data and Label Delay}
+
+We use the simulated card transactions from the \textit{Reproducible Machine Learning for Credit Card Fraud Detection} handbook \citep{leborgne2022}, pinned to a fixed revision of the official raw dataset (\texttt{6e67dbd0a3bf}). Each row is a payment with its date and time, customer, terminal, amount, and fraud label. The simulator injects three fraud scenarios: (1) every payment above 220 simulated currency units is fraudulent, (2) a terminal is compromised for 28 days and all its payments are fraudulent, and (3) a customer's card is compromised for 14 days and one third of its payments are fraudulent with larger amounts. New terminals and cards are compromised every day, so the model must continuously recognize entities never seen as fraudulent before. The scenario column is used only for error diagnosis, never as a feature.
+
+Real fraud labels arrive late, after a customer complaint or an investigation. Following \citet{dalpozzolo2018}, we assume that a payment's label becomes available 7 days after the transaction. A label can only be used for training, for terminal fraud history, or for computing recall once this 7-day delay has passed (Figure~\ref{fig:window}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig2_window.pdf}
+  \caption{Data available on day $t$. A candidate trains on 28 confirmed days ($t - 42$ to $t - 14$) and is validated on the 7 newer confirmed days ($t - 14$ to $t - 7$), while the last 7 days are still waiting for labels.}
+  \label{fig:window}
+\end{figure}
+
+\subsection{Metrics and Alert Budget}
+
+Investigators can review only a fixed number of alerts per day. We therefore keep the 100 highest risk scores each day and compute \textbf{Recall@100} (share of all frauds caught in those alerts) and \textbf{Precision@100} (share of alerts that are true frauds). Daily counts are summed over the evaluation period before dividing. We also report Average Precision (AP), which summarizes how well the model ranks frauds ahead of normal payments across all score thresholds and is well suited to strongly imbalanced classes \citep{saito2015}. Frauds represent about 0.9\% of all payments.
+
+\subsection{Temporal Split}
+
+All splits follow the 2018 calendar (Table~\ref{tab:split}). Gaps of at least 7 days separate the baseline splits (7 days between train and validation, and 21 days between validation and test) so that no future label leaks into an earlier period. The final replay starts directly on 17 July because labels from earlier days are released progressively with a 7-day delay.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Temporal split across the 2018 calendar.}
+  \label{tab:split}
+  \begin{tabularx}{\textwidth}{@{}l X r r@{}}
+    \toprule
+    \textbf{Period (2018)} & \textbf{Role} & \textbf{Payments} & \textbf{Frauds} \\
+    \midrule
+    1 to 30 April & Build initial customer and terminal histories & n/a & n/a \\
+    1 to 28 May & Train initial baseline models & 268,692 & 2,397 \\
+    5 to 11 June & Compare variants, select model, measure reference recall & 67,042 & 557 \\
+    3 to 16 July & Test baseline (Iteration 1), diagnose errors, verify replay code & 133,875 & 1,220 \\
+    17 July to 24 Sept. & Replay 10 unseen weeks to compare the three strategies & 670,832 & 5,927 \\
+    25 Sept. to 1 Oct. & Receive final labels ($+7$ days) and compute final results & n/a & n/a \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Implementation}\label{sec:impl}
+
+\subsection{Features and Model Selection}
+
+All features are computed strictly from past events. We group them into three blocks: 9 customer features (transaction amount, night and weekend indicators, plus transaction count and mean amount over the last 1, 7, and 30 days excluding the current payment), 3 amount-to-mean ratios (one per customer window), and 4 terminal features (transaction count and share of confirmed frauds over 1 and 7 days, using only labels already available on that day). Combining these blocks produces four feature sets: customer only (9 features), customer + ratios (12), customer + terminal (13), and all features (16).
+
+We compare a logistic regression and a random forest (100 trees, max depth 12, at least 10 samples per leaf, and balanced subsample class weights to compensate for the 0.9\% fraud rarity) across the four feature sets. Each variant is trained with 3 random seeds (42, 43, 44) to measure stability against training randomness, for 24 trainings in total. The variant with the highest mean validation Recall@100 is selected, using AP as tie-breaker. The test period is opened only after this choice. For deployment and replay reference, we use the primary seed (\texttt{seed=42}) model of the winning configuration, which reaches 75.94\% validation Recall@100 (423/557), compared with 75.7\% averaged over the 3 seeds.
+
+\subsection{System Architecture}
+
+Figure~\ref{fig:arch} summarizes the four parts of the system. The codebase is a Python~3.14 package with pinned dependencies, verified by 139 unit and integration tests. Most tests enforce anti-leakage guarantees: labels remain hidden until confirmation day, histories exclude the current payment, and candidate models never see unconfirmed or validation days.
+
+\begin{itemize}
+  \item \textbf{Train and store.} A Data Version Control (DVC) pipeline downloads the pinned dataset revision, prepares features, trains the 24 candidates, evaluates the selected model, and diagnoses errors. All settings live in \texttt{params.yaml}, while data, models, and predictions are stored in Google Cloud Storage (GCS). GitHub Actions Continuous Integration (CI) runs tests on every push and reruns the pipeline on \texttt{main}, authenticating to Google Cloud Platform (GCP) through Workload Identity Federation (OIDC) with no static keys in the repository.
+  \item \textbf{Serve.} The evaluated forest is packaged with BentoML (an HTTP model-serving framework) inside a Docker container, stored in Google Artifact Registry, and deployed on Google Cloud Run (a managed container service). Its \texttt{POST /score} web API endpoint returns the risk score and \texttt{model\_version}, the SHA-256 cryptographic fingerprint of the model file. Images are deployed by digest, allowing rollback by shifting traffic back to a prior revision.
+  \item \textbf{Daily replay.} The replay processes payments day by day as if they arrived live. It computes past features, scores each payment using the exact same scoring code as the API, logs every score with its model version, and selects the top 100 alerts. Labels arrive 7 days later, updating terminal counters and enabling recall calculation on confirmed days.
+  \item \textbf{Retrain loop.} When a strategy triggers retraining, a candidate forest with the same hyperparameters is trained on the 28 confirmed days preceding the 7 most recent confirmed days. The candidate replaces the active model only if its Recall@100 on those 7 held-out confirmed days is at least as high. Every candidate is saved with its SHA-256 version and training time, even when rejected.
+\end{itemize}
+
+Long replay runs are triggered manually in GitHub Actions and archived in GCS with the Git commit, frozen configuration, and every model file used, so any team member can verify and reproduce them.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_architecture.pdf}
+  \caption{System architecture across four zones: training pipeline (Iteration~1), serving API (Iteration~2), daily replay and retraining loop (Iteration~3).}
+  \label{fig:arch}
+\end{figure}
+
+\section{Results Across Iterations}\label{sec:results}
+
+\subsection{Iteration 1: Baseline and Improved Features}
+
+Table~\ref{tab:val} shows validation results averaged across the 3 seeds. Terminal history produces the largest gain: random forest Recall@100 jumps from 30.2\% to 71.7\% (+41.5 points). Amount ratios add another 4.0 points to reach 75.7\% (75.94\% for the deployed \texttt{seed=42} model). The random forest matches or outperforms logistic regression on every feature set and stays stable across seeds. Re-running the 24 trainings in the same pinned environment reproduces every metric within the 0.001 tolerance required by Objective~1.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Validation results (5 to 11 June 2018, 557 frauds, 700 alerts, mean of 3 seeds).}
+  \label{tab:val}
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+    \textbf{Feature set} & \textbf{Features} & \textbf{LogReg Recall@100} & \textbf{Forest Recall@100} & \textbf{Forest AP} \\
+    \midrule
+    Customer & 9 & 26.4\% & 30.2\% & 0.300 \\
+    Customer + ratios & 12 & 30.5\% & 30.5\% & 0.310 \\
+    Customer + terminal & 13 & 65.4\% & 71.7\% & 0.549 \\
+    All features (selected) & 16 & 68.4\% & \textbf{75.7\%} & \textbf{0.624} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On the 14 test days (3 to 16 July), the selected 16-feature forest detects 912 of 1,220 frauds (74.75\%) in 1,400 alerts, versus 425 (34.84\%) for the customer-only forest (Figure~\ref{fig:baseline}). Precision@100 rises from 30.36\% to 65.14\% and AP from 0.352 to 0.667. Error diagnosis shows that almost the entire gain comes from compromised terminals (Figure~\ref{fig:scenarios}): terminal frauds caught rise from 6 to 499 out of 737, while high-amount frauds (from 79/79 to 77/79) and compromised cards (from 340/404 to 336/404) stay comparable. Among the 238 terminal frauds still missed, 161 happen before any fraud is confirmed on that terminal because of the 7-day label delay.
+
+\begin{center}
+\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=0.50\textwidth]{figures/fig4_baseline.pdf}
+  \captionof{figure}{Test Recall@100 (3 to 16 July 2018): customer-only forest compared with the selected 16-feature forest. Terminal history drives most of the gain (+41.5 points on validation), complemented by amount ratios (+4.0 points).}
+  \label{fig:baseline}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/fig5_scenarios.pdf}
+  \captionof{figure}{Frauds found by scenario on the test period (3 to 16 July 2018). Vertical markers show the total number of frauds in each scenario.}
+  \label{fig:scenarios}
+\end{minipage}
+\end{center}
+
+\subsection{Iteration 2: Cloud Deployment and Monitoring}
+
+The selected forest was deployed on Cloud Run in region \texttt{europe-west6}. On the reference payment (\texttt{892157}), the API returns a score of \texttt{0.15803143677977066}, matching the local Python score within a $10^{-6}$ tolerance and returning the identical SHA-256 \texttt{model\_version}. In the load benchmark (run on 10 December 2026), we sent 50 warm-up requests followed by 1,000 measured requests at 1 request per second. The p95 latency (the 95th percentile, meaning 95\% of requests finish faster) is 259.6~ms and the error rate is 0.10\% (one timeout, zero HTTP errors), both well below our targets of 500~ms and 1\%. A cold start (the wake-up delay of an idle container), measured separately, takes 377.2~ms.
+
+To monitor the model before labels arrive, we compare daily replay score distributions against the validation week. On the 3 to 16 July verification period, the daily median score stays around 0.14, well inside the validation interquartile range (Q25 to Q75, roughly 0.13 to 0.16). The scores therefore signal no input drift, consistent with both the 3 to 16 July recall and the stable performance observed over the 10 unseen weeks in Iteration~3.
+
+\subsection{Iteration 3: Comparison of Retraining Strategies}
+
+All three strategies start from the same initial forest (\texttt{seed=42}), process the same payments in chronological order, and emit 100 alerts per day. Customer and terminal histories update daily in all three cases. The strategies differ only in when a candidate model is trained (Table~\ref{tab:strategies}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Compared retraining strategies.}
+  \label{tab:strategies}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    \textbf{Strategy} & \textbf{When is a candidate trained?} & \textbf{Type} \\
+    \midrule
+    Fixed & Never. The initial forest is kept for the full replay. & None (reference) \\
+    Weekly & Every 7 days, starting from the first day of the period. & Passive \\
+    Alert & When Recall@100 over the last 7 confirmed days falls more than 5 points below the deployed model's validation recall (75.94\%, so below 70.94\%), followed by a 7-confirmed-day cooldown (waiting period before another trigger is allowed). & Active, error-based \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Protocol choices and frozen configuration.} Two design parameters anchor the protocol to the data. With roughly 590 frauds per week, the binomial standard deviation of weekly recall is about 1.8 percentage points, so a 5-point drop represents roughly $2.8\sigma$ and guards against false alarms from normal weekly noise. Meanwhile, the 28-day training window matches the compromise duration of a terminal in scenario~2, capturing current fraud patterns without accumulating outdated history. Before opening the 10 final weeks, we froze every rule in \texttt{configs/final\_replay.yaml} and tagged the commit as \texttt{final-replay-v1}. The replay command-line interface (CLI) refuses to run if code, parameters, or model digest differ from the frozen config. Replaying the known 3 to 16 July period reproduced the exact Iteration~1 baseline for Fixed (133,875 payments, 1,400 alerts, 912 frauds). Over those 14 days, the 7-day rolling confirmed recall stayed between 73.11\% and 75.89\% (at most 2.83 points below reference), so Alert did not trigger, while Weekly trained 2 candidates (both rejected). This confirmed parity between day-by-day replay and batch evaluation.
+
+\textbf{Final replay.} The final evaluation covered 17 July to 24 September 2018 (70 days), waiting until 1 October for all labels. An archive check verified that all three strategy logs contain the exact same 670,832 payment identifiers and recorded every active model version (Table~\ref{tab:final} and Figure~\ref{fig:weekly}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Final 10-week replay results (17 July to 24 September 2018, 7,000 alerts per strategy).}
+  \label{tab:final}
+  \begin{tabular}{@{}l r r r r r r@{}}
+    \toprule
+    \textbf{Strategy} & \textbf{Frauds found} & \textbf{Recall@100} & \textbf{Precision@100} & \textbf{AP} & \textbf{Candidates (rej.)} & \textbf{Train time} \\
+    \midrule
+    Fixed & 4,432 / 5,927 & 74.78\% & 63.31\% & 0.639 & 0 (0) & 0~s \\
+    Weekly & 4,443 / 5,927 & 74.96\% & 63.47\% & 0.641 & 10 (6) & 343~s \\
+    Alert & 4,432 / 5,927 & 74.78\% & 63.31\% & 0.639 & 0 (0) & 0~s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_weekly.pdf}
+  \caption{Weekly Recall@100 of the three strategies and retraining attempts over the 10 unseen weeks. The dashed line marks the alert threshold (70.94\%) evaluated daily on the trailing 7-day confirmed window.}
+  \label{fig:weekly}
+\end{figure}
+
+Weekly recall stays between roughly 72\% and 78\% throughout the 10 weeks, and the daily trailing 7-day confirmed recall never crosses below 70.94\%. As a result, Alert never triggers retraining and behaves identically to Fixed. Weekly trains 10 candidates in 343~s (5~min 43~s), of which only 4 pass the 7-day validation gate (7 August, 28 August, 11 September, and 18 September) while 6 are rejected. Overall, weekly retraining catches 11 additional frauds (+0.18 points of Recall@100).
+
+\section{SMART Objectives and Discussion}\label{sec:discussion}
+
+Table~\ref{tab:smart} summarizes the three SMART objectives and their final status. All three targets are met, though Objective~3 calls for careful interpretation: the alert strategy matched weekly retraining largely because the underlying fraud distribution stayed stable and never required new model weights.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{SMART objectives and final verdicts. After Iteration~1, the API target was tightened from p90 and 3\% errors to p95 and 1\%, the recall target from 85\% to 95\% of weekly recall, and the replay adjusted from 12 to 10 complete unseen weeks.}
+  \label{tab:smart}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    \textbf{Objective} & \textbf{Target} & \textbf{Result} & \textbf{Status} \\
+    \midrule
+    1. Reproducible baseline (16 Nov.) & 24 trainings, metric gap $\le 0.001$ in the same environment & Gap respected, Recall@100 74.75\%, Precision@100 65.14\% & Reached \\
+    2. Cloud API (30 Nov. target) & 1,000 req at 1 req/s after 50 warm-up, p95 $< 500$~ms, errors $< 1\%$ & p95 259.6~ms, 0.10\% errors, cold start 377.2~ms (10 Dec.) & Reached \\
+    3. Continuous learning (14 Dec.) & Alert: $\ge 95\%$ of weekly recall (71.21\%) with $\le 50\%$ candidates ($\le 5$) & 74.78\% (99.8\% of weekly) with 0 candidates vs. 10 & Reached \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Key lessons.} Three practical lessons stand out from our experiments:
+\begin{itemize}
+  \item \textbf{Fresh features provide most of the adaptation.} Compromised terminals and cards are new entities every day, yet the model does not need updated weights to catch them. Once their first frauds are confirmed after 7 days, terminal and customer histories update and the existing forest flags subsequent transactions. In the framework of Section~\ref{sec:theory}, this change is absorbed by the confirmed-label feature memory rather than model retraining. Retraining would mainly help under real concept shift, where the relationship between features and fraud changes.
+  \item \textbf{A validation gate before replacement is essential.} Six of the 10 weekly candidates scored lower than the active model on the 7 held-out confirmed days. Without this gate, passive weekly retraining would have deployed worse models in 60\% of updates.
+  \item \textbf{Passive retraining carries unnecessary cost when data is stable.} Weekly retraining paid 10 training runs (343~s) for 11 extra frauds, whereas the active alert strategy paid zero training cost while keeping 99.8\% of the weekly recall.
+\end{itemize}
+
+\textbf{Limitations and next steps.} Our results come from simulated data whose three fraud rules stay stationary over time. We also assumed a constant 7-day label delay, whereas real investigation delays vary per case. Because the alert never fired during the 10 unseen weeks, we could not measure its reaction speed to real drift or the cost of a false alarm. Finally, each deterministic replay ran with one seed for candidate forests. The natural next step is to inject a sudden new fraud scenario into the simulator to measure how quickly the alert rule reacts compared with weekly retraining. Extending daily score monitoring into an automated distribution-based early warning and testing exponentially weighted training windows instead of a hard 28-day cutoff are two further improvements.
+
+\section{Contributions}\label{sec:contrib}
+
+Work was coordinated on a shared GitHub Kanban board using small, focused issues, with changes reviewed through pull requests validated by CI:
+\begin{itemize}
+  \item \textbf{Arlind Baftiju:} project lead and planning (Kanban and tickets), repository and CI setup, baseline DVC pipeline with GCS and Workload Identity Federation, Iteration~1 baseline results, Google Cloud administration, full scoring API (BentoML, Docker, Artifact Registry, Cloud Run deployment and 1,000-request load benchmark), candidate validation gate, weekly and alert retraining strategies, alert trigger rule, weekly comparison figure, final presentation slides and figures, reproduction documentation, and final report audit and LaTeX typesetting.
+  \item \textbf{N{\'e}mo Mantero:} initial report draft, post-label replay evaluation, verification of the fixed replay against the Iteration~1 baseline, daily score monitoring, selection of confirmed training and validation windows, candidate training, frozen final protocol (\texttt{final-replay-v1}), final 10-week replay, archiving, and final comparison.
+  \item \textbf{Sherazade Ligali:} data foundation and daily replay engine, including the reference payment verification (payment \texttt{892157}), replay calendar period configuration, strict 7-day label availability contracts, chronological daily replay loop, score logging, and daily top-100 alert selection.
+  \item \textbf{Nicolas Rivier:} unavailable during most of the project due to military service, which limited his technical contribution. Participated in the final presentation (frozen protocol and 10-week results).
+\end{itemize}
+
+All four members took part in the final presentation.
+
+% ============================================================================
+% REFERENCES (included in main body <= 8 pages)
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{apalike}
+{\small\bibliography{references}}
+
+% ============================================================================
+% APPENDIX A (outside 8-page limit)
+% ============================================================================
+\clearpage
+\appendix
+\renewcommand{\thepage}{A-\arabic{page}}
+\setcounter{page}{1}
+
+\section{Quick Reproduction Guide}\label{app:repro}
+
+This guide lets an evaluator run the full test suite, reproduce the baseline pipeline, and execute day-by-day replays locally without any Google Cloud Platform (GCP) credentials, and optionally inspect archived 10-week replay outputs when GCS access is available.
+
+\subsection{Environment Setup (Python 3.14 or Docker)}
+
+The package pins Python~3.14 (\texttt{>=3.14,<3.15} in \texttt{pyproject.toml}) to match the exact frozen wheel versions. From the repository root (\url{https://github.com/arlind-bftj/fraud-mlops}), create a virtual environment and install the dependencies:
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/arlind-bftj/fraud-mlops.git
+cd fraud-mlops
+python3.14 -m venv .venv
+source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-freeze.txt
+python -m pip install --no-build-isolation --no-deps -e .
+\end{lstlisting}
+
+If Python~3.14 is not installed locally (for instance on a machine running Python~3.11 to 3.13), the repository \texttt{Dockerfile} is dedicated to Cloud Run API serving (and expects \texttt{models/baseline.joblib}), so tests can instead be run directly inside the official \texttt{python:3.14-slim} container:
+
+\begin{lstlisting}[language=bash]
+docker run --rm -v "$PWD:/app" -w /app python:3.14-slim sh -c \
+  "pip install -q -r requirements-freeze.txt && pip install -q --no-build-isolation --no-deps -e . && python -m unittest discover -s tests -v"
+\end{lstlisting}
+
+\subsection{Local Verification Without GCP Credentials}
+
+The 139 unit and integration tests, the full baseline DVC pipeline, and the replay CLI all run without GCP credentials (DVC only contacts the GCS remote on \texttt{dvc pull} or \texttt{dvc push}). The first run of \texttt{dvc repro} downloads the 107-day baseline slice (1 April to 16 July 2018) of the pinned dataset revision (\texttt{6e67dbd0a3bf}) directly from the public Fraud Detection Handbook GitHub repository, prepares features, trains all 24 candidates, evaluates the selected forest, and runs error diagnosis:
+
+\begin{lstlisting}[language=bash]
+# 1. Run all 139 tests on a fresh clone without GCP (7 archived-model tests skip automatically)
+python -m unittest discover -s tests -v
+# 2. Reproduce baseline end to end without GCP (download, prepare, train, evaluate, diagnose)
+dvc repro
+# 3. Verify 14-day chronological replay parity locally without GCS (3 to 16 July 2018)
+python -m fraud_detection.verify_replay
+\end{lstlisting}
+
+Generated artifacts are written to \texttt{models/baseline.joblib} and \texttt{results/baseline/metrics.json} (expected test Recall@100: 74.75\%, 912/1,220 frauds, and reference payment \texttt{892157} score \texttt{0.15803143677977066}, verified in \texttt{tests/data/payment\_892157\_expected.json}). Note that \texttt{train.py} stores local fit durations inside \texttt{models/baseline.joblib}, so a locally retrained file yields identical scores but a new SHA-256 digest. Consequently, \texttt{final\_replay} (tag \texttt{final-replay-v1}, with \texttt{-{}-mode verification} or \texttt{-{}-mode comparison -{}-confirm-final-period}) expects the archived digest (\texttt{cd962613...}) pulled via GCS below.
+
+\subsection{Optional: Pulling Archived Artifacts with GCS Access}
+
+If an evaluator has read access to the project GCS bucket (\texttt{gs://mlops-baftiju-bucket}), cached DVC data and models can be pulled directly instead of re-running training:
+
+\begin{lstlisting}[language=bash]
+cp .env.example .env && source .env
+gcloud auth application-default login
+gcloud auth application-default set-quota-project "$GCP_PROJECT_ID"
+dvc pull
+\end{lstlisting}
+
+To recompute Table~\ref{tab:final} directly from the archived 10-week comparison logs without re-running the 70-day replays:
+
+\begin{lstlisting}[language=bash]
+mkdir -p results/final-replay
+gcloud storage cp -r \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/fixed \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/weekly \
+  gs://mlops-baftiju-bucket/fraud-mlops/final-replay/comparison/final-comparison-49097662762-1/alert \
+  results/final-replay/
+python -m fraud_detection.final_replay --compare results/final-replay/
+\end{lstlisting}
+
+\end{document}
